@@ -6,6 +6,13 @@ const CARD_RULE_KEY = 'personal_budget_card_rule_v4';
 const FIXED_KEY = 'personal_budget_fixed_costs_v4';
 const SB_CONFIG_KEY = 'personal_budget_supabase_v4';
 
+// ここに自分の Project URL と Publishable key を入れておくと、新端末での入力を省略できます
+const DEFAULT_SB_CONFIG = {
+  url: '',
+  key: '',
+  roomKey: ''
+};
+
 const DEFAULT_CATEGORIES = [
   { name: '食費', color: '#ef4444' },
   { name: '日用品', color: '#f59e0b' },
@@ -26,12 +33,23 @@ let cardRule = JSON.parse(localStorage.getItem(CARD_RULE_KEY)) || {
 };
 let fixedCosts = JSON.parse(localStorage.getItem(FIXED_KEY)) || [];
 let currentTheme = localStorage.getItem(THEME_KEY) || 'light';
-let sbConfig = JSON.parse(localStorage.getItem(SB_CONFIG_KEY)) || {
-  url: '',
-  key: '',
-  roomKey: ''
+
+const savedSb = JSON.parse(localStorage.getItem(SB_CONFIG_KEY)) || {};
+const urlParams = new URLSearchParams(window.location.search);
+const roomFromUrl = (urlParams.get('room') || '').trim();
+
+let sbConfig = {
+  url: (savedSb.url || DEFAULT_SB_CONFIG.url || '').trim(),
+  key: (savedSb.key || DEFAULT_SB_CONFIG.key || '').trim(),
+  roomKey: (roomFromUrl || savedSb.roomKey || DEFAULT_SB_CONFIG.roomKey || '').trim()
 };
+
+if (roomFromUrl) {
+  localStorage.setItem(SB_CONFIG_KEY, JSON.stringify(sbConfig));
+}
+
 let isApplyingRemoteState = false;
+let syncDebounceTimer = null;
 
 const todayObj = new Date();
 let viewYear = todayObj.getFullYear();
@@ -50,8 +68,13 @@ function initSupabaseUI() {
   if (urlEl) urlEl.value = sbConfig.url || '';
   if (keyEl) keyEl.value = sbConfig.key || '';
   if (roomEl) roomEl.value = sbConfig.roomKey || '';
+
   if (sbConfig.url && sbConfig.key && sbConfig.roomKey) {
-    setSyncStatus(`同期先: ${sbConfig.roomKey}（待機中）`);
+    setSyncStatus(`オートセーブ有効（ルーム: ${sbConfig.roomKey}）`);
+  } else if (!sbConfig.url || !sbConfig.key) {
+    setSyncStatus('URL / Key 未設定（「接続URL / APIキーを上書きする」または app.js に設定してください）');
+  } else {
+    setSyncStatus('同期ルームIDを入力してください');
   }
 }
 
@@ -94,15 +117,25 @@ function applyStatePayload(parsed) {
   }
 }
 
+function scheduleAutoSave() {
+  if (isApplyingRemoteState) return;
+  if (!sbConfig.url || !sbConfig.key || !sbConfig.roomKey) return;
+  setSyncStatus('オートセーブ予約中...');
+  clearTimeout(syncDebounceTimer);
+  syncDebounceTimer = setTimeout(() => {
+    pushToSupabase(false);
+  }, 500);
+}
+
 async function pushToSupabase(showAlert = false) {
   if (isApplyingRemoteState) return;
   if (!sbConfig.url || !sbConfig.key || !sbConfig.roomKey) {
-    if (showAlert) alert('URL・APIキー・同期ルームIDを入力してください');
+    if (showAlert) alert('URL・APIキー・同期ルームIDを設定してください');
     return;
   }
 
   const endpoint = `${sbConfig.url.replace(/\/+$/, '')}/rest/v1/finance_states?on_conflict=room_key`;
-  setSyncStatus('クラウドへ保存中...');
+  setSyncStatus('クラウドへ自動保存中...');
 
   try {
     const res = await fetch(endpoint, {
@@ -122,24 +155,24 @@ async function pushToSupabase(showAlert = false) {
 
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const nowTime = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
-    setSyncStatus(`同期完了（${nowTime} 送信）`);
-    if (showAlert) alert('現在のデータをクラウドへ送信しました');
+    setSyncStatus(`オートセーブ完了（${nowTime} / ルーム: ${sbConfig.roomKey}）`);
+    if (showAlert) alert('クラウドへ保存しました');
   } catch (err) {
     console.error(err);
-    setSyncStatus('クラウド送信エラー（ローカルには保存済み）');
-    if (showAlert) alert('クラウド送信に失敗しました。URL・キー・SQL設定を確認してください。');
+    setSyncStatus('クラウド送信エラー（ローカル保存済み）');
+    if (showAlert) alert('クラウド送信に失敗しました');
   }
 }
 
 async function pullFromSupabase(showAlert = false) {
   if (!sbConfig.url || !sbConfig.key || !sbConfig.roomKey) {
-    if (showAlert) alert('URL・APIキー・同期ルームIDを入力してください');
+    if (showAlert) alert('URL・APIキー・同期ルームIDを設定してください');
     return;
   }
 
   const encodedRoom = encodeURIComponent(sbConfig.roomKey);
   const endpoint = `${sbConfig.url.replace(/\/+$/, '')}/rest/v1/finance_states?room_key=eq.${encodedRoom}&select=payload,updated_at`;
-  setSyncStatus('クラウドから取得中...');
+  setSyncStatus('クラウドから同期中...');
 
   try {
     const res = await fetch(endpoint, {
@@ -153,27 +186,32 @@ async function pullFromSupabase(showAlert = false) {
 
     if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
       applyStatePayload(rows[0].payload);
-      const t = rows[0].updated_at ? new Date(rows[0].updated_at).toLocaleString('ja-JP') : '最新';
-      setSyncStatus(`同期完了（更新: ${t}）`);
+      const t = rows[0].updated_at ? new Date(rows[0].updated_at).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) : '最新';
+      setSyncStatus(`同期済み（更新 ${t} / ルーム: ${sbConfig.roomKey}）`);
       if (showAlert) alert('クラウドの最新データを反映しました');
     } else {
-      setSyncStatus('クラウドに未作成（追加すると保存されます）');
-      if (showAlert) alert('クラウド側にまだデータがありません。データを追加するか「強制送信」を押してください。');
+      setSyncStatus(`ルーム未作成（データ追加で自動作成: ${sbConfig.roomKey}）`);
+      if (showAlert) alert('クラウドにまだデータがありません。明細を追加すると自動保存されます。');
     }
   } catch (err) {
     console.error(err);
     setSyncStatus('クラウド取得エラー');
-    if (showAlert) alert('クラウドからの取得に失敗しました。URL・キー・SQL実行を確認してください。');
+    if (showAlert) alert('クラウドからの取得に失敗しました');
   }
 }
 
 async function saveSupabaseConfigAndSync() {
+  const urlVal = (document.getElementById('sb-url')?.value || '').trim() || DEFAULT_SB_CONFIG.url;
+  const keyVal = (document.getElementById('sb-key')?.value || '').trim() || DEFAULT_SB_CONFIG.key;
+  const roomVal = (document.getElementById('sb-room')?.value || '').trim();
+
   sbConfig = {
-    url: document.getElementById('sb-url').value.trim(),
-    key: document.getElementById('sb-key').value.trim(),
-    roomKey: document.getElementById('sb-room').value.trim()
+    url: urlVal.trim(),
+    key: keyVal.trim(),
+    roomKey: roomVal
   };
   localStorage.setItem(SB_CONFIG_KEY, JSON.stringify(sbConfig));
+  initSupabaseUI();
   await pullFromSupabase(true);
 }
 
@@ -198,7 +236,7 @@ function getCategoryColor(catName) {
 
 function saveCategories() {
   localStorage.setItem(CAT_KEY, JSON.stringify(categories));
-  pushToSupabase();
+  scheduleAutoSave();
 }
 
 function renderCategoryOptions() {
@@ -322,7 +360,7 @@ function saveCardRule() {
   if (txDateVal) {
     document.getElementById('due-date').value = calcCardDueDateByRule(txDateVal);
   }
-  pushToSupabase();
+  scheduleAutoSave();
 }
 
 function syncFormDates(newTxDateStr, forceDueUpdate = false) {
@@ -358,7 +396,7 @@ function toggleDueDateField() {
 
 function saveFixedCosts() {
   localStorage.setItem(FIXED_KEY, JSON.stringify(fixedCosts));
-  pushToSupabase();
+  scheduleAutoSave();
 }
 
 function addFixedCost(e) {
@@ -452,7 +490,7 @@ function applyFixedCostsToCurrentMonth() {
 
 function saveData() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
-  pushToSupabase();
+  scheduleAutoSave();
 }
 
 function saveBudget() {
@@ -461,7 +499,7 @@ function saveBudget() {
   if (!isNaN(val) && val > 0) monthlyBudgets[key] = val;
   else delete monthlyBudgets[key];
   localStorage.setItem(BUDGET_KEY, JSON.stringify(monthlyBudgets));
-  pushToSupabase();
+  scheduleAutoSave();
   render();
 }
 
@@ -504,535 +542,4 @@ function getMonthOffsetFromCurrent(y, m) {
   return (y - curY) * 12 + (m - curM);
 }
 
-function buildMonthViewData(y, m) {
-  const mKey = getMonthKey(y, m);
-  const { ny, nm } = getNextMonth(y, m);
-  const nextKey = getMonthKey(ny, nm);
-  const { py, pm } = getPrevMonth(y, m);
-  const prevKey = getMonthKey(py, pm);
-
-  const daysInMonth = new Date(y, m, 0).getDate();
-  const monthStart = new Date(y, m - 1, 1);
-  const monthEnd = new Date(y, m - 1, daysInMonth);
-
-  const calDayEntries = {};
-  for (let d = 1; d <= daysInMonth; d++) {
-    calDayEntries[toDateStr(y, m, d)] = [];
-  }
-
-  let paidMonthExpense = 0;
-  let paidMonthIncome = 0;
-  let paidCashVariableExpense = 0;
-  let paidFixedAndCardExpense = 0;
-  let proratedMonthExpense = 0;
-  let usedCardInMonth = 0;
-  let nextMonthCardDue = 0;
-  let nextMonthCardCount = 0;
-  let prevMonthCardUsed = 0;
-  let prevMonthCardCount = 0;
-
-  const categoryPaidExpense = {};
-  const relatedTxList = [];
-
-  transactions.forEach((tx, index) => {
-    const method = tx.method || 'cash';
-    const days = Math.max(1, parseInt(tx.splitDays || 1, 10));
-    const dailyAmount = tx.amount / days;
-    const start = parseDateStr(tx.date);
-    const txMonthKey = getMonthKeyFromDateStr(tx.date);
-    const effectiveDueDate = method === 'card' ? (tx.dueDate || calcCardDueDateByRule(tx.date)) : tx.date;
-    const dueMonthKey = getMonthKeyFromDateStr(effectiveDueDate);
-    const catColor = getCategoryColor(tx.category);
-
-    let hitProrationInMonth = false;
-    for (let i = 0; i < days; i++) {
-      const cur = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
-      if (cur >= monthStart && cur <= monthEnd) {
-        const dStr = toDateStr(cur.getFullYear(), cur.getMonth() + 1, cur.getDate());
-        const shortLabel = tx.memo ? `${tx.memo}` : tx.category;
-        const label = days > 1 ? `${shortLabel}(${i + 1}/${days}日)` : shortLabel;
-        calDayEntries[dStr].push({
-          label,
-          amount: dailyAmount,
-          type: tx.type,
-          category: tx.category,
-          color: catColor
-        });
-        if (tx.type === 'expense') {
-          proratedMonthExpense += dailyAmount;
-        }
-        hitProrationInMonth = true;
-      }
-    }
-
-    const paymentMonthKey = (method === 'card') ? dueMonthKey : txMonthKey;
-    let hitPaymentInMonth = false;
-    if (paymentMonthKey === mKey) {
-      hitPaymentInMonth = true;
-      if (tx.type === 'income') {
-        paidMonthIncome += tx.amount;
-      } else {
-        paidMonthExpense += tx.amount;
-        categoryPaidExpense[tx.category] = (categoryPaidExpense[tx.category] || 0) + tx.amount;
-
-        if (method === 'card' || tx.fixedId || tx.category === '固定費') {
-          paidFixedAndCardExpense += tx.amount;
-        } else {
-          paidCashVariableExpense += tx.amount;
-        }
-      }
-    }
-
-    let hitUsedInMonth = false;
-    if (method === 'card' && tx.type === 'expense') {
-      if (txMonthKey === mKey) {
-        usedCardInMonth += tx.amount;
-        hitUsedInMonth = true;
-      }
-      if (dueMonthKey === nextKey) {
-        nextMonthCardDue += tx.amount;
-        nextMonthCardCount++;
-      }
-      if (txMonthKey === prevKey) {
-        prevMonthCardUsed += tx.amount;
-        prevMonthCardCount++;
-      }
-    }
-
-    if (hitProrationInMonth || hitPaymentInMonth || hitUsedInMonth) {
-      relatedTxList.push({
-        tx,
-        index,
-        method,
-        days,
-        dailyAmount,
-        effectiveDueDate,
-        hitPaymentInMonth,
-        hitUsedInMonth
-      });
-    }
-  });
-
-  return {
-    mKey,
-    ny,
-    nm,
-    py,
-    pm,
-    daysInMonth,
-    calDayEntries,
-    paidMonthExpense,
-    paidMonthIncome,
-    paidCashVariableExpense,
-    paidFixedAndCardExpense,
-    proratedMonthExpense,
-    usedCardInMonth,
-    nextMonthCardDue,
-    nextMonthCardCount,
-    prevMonthCardUsed,
-    prevMonthCardCount,
-    categoryPaidExpense,
-    relatedTxList
-  };
-}
-
-function render() {
-  const data = buildMonthViewData(viewYear, viewMonth);
-  const monthOffset = getMonthOffsetFromCurrent(viewYear, viewMonth);
-
-  document.getElementById('current-month-label').textContent = `${viewYear}年${viewMonth}月`;
-  document.getElementById('monthly-budget-input').value = monthlyBudgets[data.mKey] || '';
-  document.getElementById('next-month-label').textContent = `${data.nm}月 クレカ支払予定`;
-
-  document.getElementById('paid-month-expense').textContent = formatYen(data.paidMonthExpense);
-  document.getElementById('paid-month-sub').textContent = `日割り消費: ${formatYen(data.proratedMonthExpense)} / 収入: ${formatYen(data.paidMonthIncome)}`;
-  document.getElementById('used-card-month').textContent = formatYen(data.usedCardInMonth);
-  document.getElementById('next-month-card-due').textContent = formatYen(data.nextMonthCardDue);
-  document.getElementById('next-month-due-detail').textContent = `${data.ny}年${data.nm}月期日 (${data.nextMonthCardCount}件)`;
-
-  const dynLabel = document.getElementById('dynamic-card-label');
-  const dynBadge = document.getElementById('dynamic-card-badge');
-  const dynValue = document.getElementById('dynamic-card-value');
-  const dynSub = document.getElementById('dynamic-card-sub');
-
-  if (monthOffset === 0) {
-    const elapsedDays = Math.max(1, todayObj.getDate());
-    const remainingDays = Math.max(0, data.daysInMonth - todayObj.getDate());
-    const spentSoFar = data.paidCashVariableExpense;
-    const projectedVariable = (spentSoFar / elapsedDays) * remainingDays + spentSoFar;
-    const projectedTotal = projectedVariable + data.paidFixedAndCardExpense;
-
-    dynLabel.textContent = '月末着地予測';
-    dynBadge.textContent = `経過${elapsedDays}日 / 残${remainingDays}日`;
-    dynValue.textContent = formatYen(projectedTotal);
-    dynValue.className = 'kpi-value warning-text';
-    dynSub.textContent = `変動費予測 ${formatYen(projectedVariable)} ＋ 固定/クレカ ${formatYen(data.paidFixedAndCardExpense)}`;
-  } else if (monthOffset === 1) {
-    dynLabel.textContent = `${data.pm}月 クレカ使用料`;
-    dynBadge.textContent = '先月利用分';
-    dynValue.textContent = formatYen(data.prevMonthCardUsed);
-    dynValue.className = 'kpi-value card-accent';
-    dynSub.textContent = `${data.py}年${data.pm}月利用分 (${data.prevMonthCardCount}件) / 当月予定 ${formatYen(data.paidMonthExpense)}`;
-  } else if (monthOffset < 0) {
-    dynLabel.textContent = '月間支出確定額';
-    dynBadge.textContent = '確定実績';
-    dynValue.textContent = formatYen(data.paidMonthExpense);
-    dynValue.className = 'kpi-value';
-    dynSub.textContent = `収支差額: ${formatYen(data.paidMonthIncome - data.paidMonthExpense)}`;
-  } else {
-    dynLabel.textContent = '登録済みの予定支出';
-    dynBadge.textContent = '予定ベース';
-    dynValue.textContent = formatYen(data.paidMonthExpense);
-    dynValue.className = 'kpi-value';
-    dynSub.textContent = `登録済みの引き落とし・固定費予定`;
-  }
-
-  const budget = monthlyBudgets[data.mKey] || 0;
-  const barEl = document.getElementById('budget-bar');
-  const progLabel = document.getElementById('budget-progress-label');
-  const dailyBadge = document.getElementById('daily-allowance-badge');
-
-  if (budget > 0) {
-    const rem = budget - data.paidMonthExpense;
-    const pct = (data.paidMonthExpense / budget) * 100;
-    progLabel.textContent = `${pct.toFixed(1)}%（${formatYen(data.paidMonthExpense)} / ${formatYen(budget)}・残 ${formatYen(rem)}）`;
-    barEl.style.width = `${Math.min(100, pct)}%`;
-    barEl.className = 'progress-fill' + (pct > 100 ? ' over' : pct >= 80 ? ' warn' : '');
-
-    if (monthOffset >= 0) {
-      const remainingDays = monthOffset === 0
-        ? Math.max(1, data.daysInMonth - todayObj.getDate() + 1)
-        : data.daysInMonth;
-      dailyBadge.style.display = 'inline-flex';
-      if (rem >= 0) {
-        const perDay = rem / remainingDays;
-        dailyBadge.className = 'daily-allowance-pill';
-        dailyBadge.textContent = `あと1日 ${formatYen(perDay)} 使える（残${remainingDays}日）`;
-      } else {
-        dailyBadge.className = 'daily-allowance-pill danger';
-        dailyBadge.textContent = `予算超過 ${formatYen(Math.abs(rem))}`;
-      }
-    } else {
-      dailyBadge.style.display = 'none';
-    }
-  } else {
-    progLabel.textContent = `支払実績 ${formatYen(data.paidMonthExpense)}（目標予算 未設定）`;
-    barEl.style.width = '0%';
-    barEl.className = 'progress-fill';
-    dailyBadge.style.display = 'none';
-  }
-
-  renderFixedList();
-  renderCalendar(data.calDayEntries, data.daysInMonth);
-  renderPieChart(data.categoryPaidExpense, data.paidMonthExpense);
-  renderList(data.relatedTxList);
-}
-
-function renderCalendar(calDayEntries, daysInMonth) {
-  const grid = document.getElementById('calendar-grid');
-  grid.innerHTML = '';
-
-  ['日', '月', '火', '水', '木', '金', '土'].forEach(d => {
-    const el = document.createElement('div');
-    el.className = 'cal-dow';
-    el.textContent = d;
-    grid.appendChild(el);
-  });
-
-  const firstDow = new Date(viewYear, viewMonth - 1, 1).getDay();
-  for (let i = 0; i < firstDow; i++) {
-    const empty = document.createElement('div');
-    empty.className = 'cal-cell empty-cell';
-    grid.appendChild(empty);
-  }
-
-  const todayStr = toDateStr(todayObj.getFullYear(), todayObj.getMonth() + 1, todayObj.getDate());
-
-  for (let d = 1; d <= daysInMonth; d++) {
-    const dStr = toDateStr(viewYear, viewMonth, d);
-    const items = calDayEntries[dStr] || [];
-    const cell = document.createElement('div');
-    cell.className = 'cal-cell';
-    if (dStr === todayStr) cell.classList.add('today');
-    if (dStr === selectedDateStr) cell.classList.add('selected');
-    cell.onclick = () => selectDay(dStr);
-
-    const itemsHtml = items.map(it => {
-      const sign = it.type === 'income' ? '+' : '-';
-      const cls = it.type === 'income' ? 'income-text' : 'expense-text';
-      return `
-        <div class="cal-item-line" style="border-left-color:${it.color}" title="[${escapeHtml(it.category)}] ${escapeHtml(it.label)}: ${sign}${formatYen(it.amount)}">
-          <span class="cal-item-label">${escapeHtml(it.label)}</span>
-          <span class="cal-item-amt ${cls}">${sign}${Math.round(it.amount).toLocaleString()}</span>
-        </div>
-      `;
-    }).join('');
-
-    cell.innerHTML = `
-      <div class="cal-day-num">${d}</div>
-      <div class="cal-items">${itemsHtml}</div>
-    `;
-    grid.appendChild(cell);
-  }
-
-  document.getElementById('clear-day-filter').style.display = selectedDateStr ? 'inline-flex' : 'none';
-}
-
-function renderPieChart(categoryTotals, totalExpense) {
-  const area = document.getElementById('pie-chart-area');
-  const entries = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]);
-
-  if (entries.length === 0 || totalExpense <= 0) {
-    area.innerHTML = '<div class="empty" style="padding:44px 0">当月の支払支出データがありません</div>';
-    return;
-  }
-
-  const size = 172;
-  const cx = size / 2;
-  const cy = size / 2;
-  const r = 70;
-  let cumulativeAngle = -Math.PI / 2;
-  let paths = '';
-
-  entries.forEach(([cat, val]) => {
-    const ratio = val / totalExpense;
-    const color = getCategoryColor(cat);
-    if (ratio >= 0.9999) {
-      paths += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" />`;
-    } else {
-      const angle = ratio * Math.PI * 2;
-      const x1 = cx + r * Math.cos(cumulativeAngle);
-      const y1 = cy + r * Math.sin(cumulativeAngle);
-      cumulativeAngle += angle;
-      const x2 = cx + r * Math.cos(cumulativeAngle);
-      const y2 = cy + r * Math.sin(cumulativeAngle);
-      const largeArc = angle > Math.PI ? 1 : 0;
-      paths += `<path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z" fill="${color}" />`;
-    }
-  });
-  paths += `<circle cx="${cx}" cy="${cy}" r="42" fill="var(--card)" />`;
-
-  const legendHtml = entries.map(([cat, val]) => {
-    const pct = ((val / totalExpense) * 100).toFixed(1);
-    const color = getCategoryColor(cat);
-    return `
-      <div class="legend-item">
-        <div class="legend-left">
-          <span class="legend-dot" style="background:${color}"></span>
-          <span>${escapeHtml(cat)}</span>
-        </div>
-        <div><strong>${formatYen(val)}</strong> <span style="color:var(--muted);font-size:0.74rem">(${pct}%)</span></div>
-      </div>
-    `;
-  }).join('');
-
-  area.innerHTML = `
-    <div class="donut-container">
-      <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${paths}</svg>
-      <div class="donut-center">
-        <div class="donut-center-label">支出合計</div>
-        <div class="donut-center-val">${formatYen(totalExpense)}</div>
-      </div>
-    </div>
-    <div class="legend-list">${legendHtml}</div>
-  `;
-}
-
-function renderList(relatedTxList) {
-  const listEl = document.getElementById('tx-list');
-  const emptyEl = document.getElementById('empty-msg');
-  const filterMethod = document.getElementById('filter-method').value;
-  listEl.innerHTML = '';
-
-  document.getElementById('list-title').textContent = selectedDateStr
-    ? `${selectedDateStr} に該当する明細`
-    : `${viewYear}年${viewMonth}月の関連明細`;
-
-  const filtered = relatedTxList.filter(({ tx, method, days, effectiveDueDate }) => {
-    if (filterMethod !== 'all' && method !== filterMethod) return false;
-    if (selectedDateStr) {
-      const start = parseDateStr(tx.date);
-      const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + days - 1);
-      const target = parseDateStr(selectedDateStr);
-      const inSplitRange = (target >= start && target <= end);
-      const isDueToday = (method === 'card' && effectiveDueDate === selectedDateStr);
-      if (!inSplitRange && !isDueToday) return false;
-    }
-    return true;
-  });
-
-  filtered.sort((a, b) => b.tx.date.localeCompare(a.tx.date));
-
-  filtered.forEach(({ tx, index, method, days, dailyAmount, effectiveDueDate, hitPaymentInMonth, hitUsedInMonth }) => {
-    const tr = document.createElement('tr');
-    const sign = tx.type === 'income' ? '+' : '-';
-    const colorClass = tx.type === 'income' ? 'income-text' : 'expense-text';
-    const badgeClass = method === 'card' ? 'badge-card' : 'badge-cash';
-    const badgeLabel = method === 'card' ? 'クレカ' : '現金・口座';
-    const catColor = getCategoryColor(tx.category);
-
-    let tags = `<span class="badge ${badgeClass}">${badgeLabel}</span>`;
-    if (tx.fixedId) tags += `<span class="badge badge-fixed">固定費</span>`;
-    if (days > 1) tags += `<span class="badge badge-split">${days}日割 (${formatYen(dailyAmount)}/日)</span>`;
-    if (method === 'card') {
-      if (hitUsedInMonth && !hitPaymentInMonth) tags += `<span class="badge badge-due">買掛（未計上）</span>`;
-      else if (hitPaymentInMonth) tags += `<span class="badge badge-due">当月支払計上</span>`;
-    }
-
-    const dueText = method === 'card' ? effectiveDueDate : '-';
-
-    tr.innerHTML = `
-      <td>${tx.date}</td>
-      <td>${dueText}</td>
-      <td>${tags}</td>
-      <td><span class="cat-dot-inline" style="background:${catColor}"></span>${escapeHtml(tx.category)}</td>
-      <td>${escapeHtml(tx.memo || '-')}</td>
-      <td class="amount-col ${colorClass}">${sign}${formatYen(tx.amount)}</td>
-      <td>
-        <button type="button" class="action-btn" onclick="editTx(${index})">編集</button>
-        <button type="button" class="action-btn del-btn" onclick="removeTx(${index})">削除</button>
-      </td>
-    `;
-    listEl.appendChild(tr);
-  });
-
-  emptyEl.style.display = filtered.length === 0 ? 'block' : 'none';
-}
-
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-document.getElementById('tx-form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const date = document.getElementById('tx-date').value;
-  const type = document.getElementById('type').value;
-  const method = document.getElementById('method').value;
-  const category = document.getElementById('category').value;
-  const amount = parseInt(document.getElementById('amount').value, 10);
-  const splitDays = Math.max(1, parseInt(document.getElementById('split-days').value || '1', 10));
-  const memo = document.getElementById('memo').value.trim();
-  const dueDate = method === 'card'
-    ? (document.getElementById('due-date').value || calcCardDueDateByRule(date))
-    : '';
-
-  transactions.push({ date, dueDate, type, method, category, amount, splitDays, memo });
-  saveData();
-
-  const [y, m] = date.split('-').map(Number);
-  viewYear = y;
-  viewMonth = m;
-
-  document.getElementById('amount').value = '';
-  document.getElementById('split-days').value = '1';
-  document.getElementById('memo').value = '';
-  render();
-});
-
-function editTx(index) {
-  const target = transactions[index];
-  const newAmountStr = prompt('総額（円）を入力してください', target.amount);
-  if (newAmountStr === null) return;
-  const newAmount = parseInt(newAmountStr, 10);
-  if (isNaN(newAmount) || newAmount <= 0) return alert('1以上の数字を入力してください');
-
-  const newDaysStr = prompt('日割り日数を入力してください（通常は 1）', target.splitDays || 1);
-  if (newDaysStr === null) return;
-  const newDays = Math.max(1, parseInt(newDaysStr, 10) || 1);
-
-  if ((target.method || 'cash') === 'card') {
-    const curDue = target.dueDate || calcCardDueDateByRule(target.date);
-    const newDue = prompt('クレカ支払期日（YYYY-MM-DD）を入力してください', curDue);
-    if (newDue === null) return;
-    if (/^\d{4}-\d{2}-\d{2}$/.test(newDue.trim())) {
-      target.dueDate = newDue.trim();
-    }
-  }
-
-  const newMemo = prompt('メモを入力してください（空欄可）', target.memo || '');
-  if (newMemo === null) return;
-
-  target.amount = newAmount;
-  target.splitDays = newDays;
-  target.memo = newMemo.trim();
-  saveData();
-  render();
-}
-
-function removeTx(index) {
-  if (!confirm('この項目を削除しますか？')) return;
-  transactions.splice(index, 1);
-  saveData();
-  render();
-}
-
-function exportCSV() {
-  if (transactions.length === 0) return alert('出力するデータがありません');
-  const now = new Date();
-  const stamp = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
-  const header = '利用日,支払期日,収支,支払方法,カテゴリ,総額,日割り日数,メモ\n';
-  const rows = transactions.map(t => {
-    const m = t.method || 'cash';
-    const mLabel = m === 'card' ? 'クレカ' : '現金・口座';
-    const due = m === 'card' ? (t.dueDate || calcCardDueDateByRule(t.date)) : '';
-    return `${t.date},${due},${t.type === 'income' ? '収入' : '支出'},${mLabel},${t.category},${t.amount},${t.splitDays || 1},"${(t.memo || '').replace(/"/g, '""')}"`;
-  }).join('\n');
-  const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `budget_export_${stamp}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-function exportJSON() {
-  const now = new Date();
-  const stamp = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}_${pad2(now.getHours())}${pad2(now.getMinutes())}`;
-  const payload = buildStatePayload();
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `budget_backup_${stamp}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-function importJSON(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    try {
-      const parsed = JSON.parse(e.target.result);
-      if (applyStatePayload(parsed)) {
-        pushToSupabase();
-        alert('バックアップを復元しました');
-      } else {
-        alert('ファイル形式が正しくありません');
-      }
-    } catch {
-      alert('読み込みに失敗しました');
-    }
-  };
-  reader.readAsText(file);
-  event.target.value = '';
-}
-
-const initDate = toDateStr(todayObj.getFullYear(), todayObj.getMonth() + 1, todayObj.getDate());
-initCardRuleUI();
-initSupabaseUI();
-document.getElementById('tx-date').value = initDate;
-document.getElementById('due-date').value = calcCardDueDateByRule(initDate);
-renderCategoryOptions();
-applyTheme(currentTheme);
-render();
-
-if (sbConfig.url && sbConfig.key && sbConfig.roomKey) {
-  pullFromSupabase(false);
-}
+function buildMonthViewData(y

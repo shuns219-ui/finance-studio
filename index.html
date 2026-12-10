@@ -27,7 +27,7 @@
         </div>
       </div>
       <div class="header-actions">
-        <button type="button" class="btn-pill" id="tools-toggle-btn" onclick="toggleToolsDrawer()">⚙️ 固定費・設定・出力</button>
+        <button type="button" class="btn-pill" id="tools-toggle-btn" onclick="toggleToolsDrawer()">⚙️ 設定・同期</button>
         <button type="button" class="btn-pill" id="theme-btn" onclick="toggleTheme()">🌙 ダーク</button>
       </div>
     </header>
@@ -37,7 +37,7 @@
         <button type="button" class="tab-btn active" onclick="switchToolTab('fixed', this)">📌 固定費テンプレ</button>
         <button type="button" class="tab-btn" onclick="switchToolTab('cat', this)">🎨 カテゴリ・色設定</button>
         <button type="button" class="tab-btn" onclick="switchToolTab('card', this)">💳 クレカ締め日ルール</button>
-        <button type="button" class="tab-btn" onclick="switchToolTab('io', this)">💾 同期・バックアップ</button>
+        <button type="button" class="tab-btn" onclick="switchToolTab('io', this)">☁️ 自動同期・出力</button>
       </div>
 
       <div class="tab-pane active" id="tab-fixed">
@@ -49,8 +49,8 @@
           <input type="text" id="fixed-name" placeholder="項目名（例: 家賃、サブスク）" required>
           <select id="fixed-method"><option value="cash">現金・口座</option><option value="card">クレカ</option></select>
           <select id="fixed-category"></select>
-          <input type="number" id="fixed-amount" placeholder="金額 (円)" min="1" required>
-          <input type="number" id="fixed-day" placeholder="計上日" min="1" max="31" value="25">
+          <input type="number" id="fixed-amount" inputmode="numeric" placeholder="金額 (円)" min="1" required>
+          <input type="number" id="fixed-day" inputmode="numeric" placeholder="計上日" min="1" max="31" value="25">
           <button type="submit" class="btn-pill">追加</button>
         </form>
         <div class="fixed-list" id="fixed-list"></div>
@@ -93,26 +93,31 @@
       </div>
 
       <div class="tab-pane" id="tab-io">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+        <div style="padding-bottom:12px;margin-bottom:12px;border-bottom:1px dashed var(--border);font-size:0.8rem">
+          <div style="font-weight:700;margin-bottom:6px">☁️ オートセーブ＆クラウド同期</div>
+          <div style="color:var(--muted);font-size:0.75rem;margin-bottom:8px">
+            URL・Key を埋め込み済みなら、新端末では「同期ルームID」を入れるだけで自動同期します（<code>?room=ID</code> 付きURLでも自動接続）。
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+            <input type="text" id="sb-room" placeholder="同期ルームID（例: shun-budget-2026）" style="max-width:260px">
+            <button type="button" class="btn-primary-sm" onclick="saveSupabaseConfigAndSync()">ルーム保存＆今すぐ同期</button>
+            <button type="button" class="btn-pill" onclick="pullFromSupabase(true)">⬇️ 最新を取得</button>
+          </div>
+          <details style="margin-bottom:8px">
+            <summary style="cursor:pointer;color:var(--muted);font-size:0.75rem">接続URL / APIキーを端末ごとに上書きする</summary>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:8px">
+              <input type="url" id="sb-url" placeholder="Project URL (https://xxxx.supabase.co)">
+              <input type="password" id="sb-key" placeholder="Publishable / Anon Key">
+            </div>
+          </details>
+          <div id="sb-sync-status" style="color:var(--muted);font-size:0.76rem">オートセーブ待機中</div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <button type="button" class="btn-pill" onclick="exportCSV()">📄 CSV出力</button>
           <button type="button" class="btn-pill" onclick="exportJSON()">💾 JSONバックアップ保存</button>
           <button type="button" class="btn-pill" onclick="document.getElementById('import-file').click()">📂 JSONバックアップ復元</button>
           <input type="file" id="import-file" accept=".json" style="display:none" onchange="importJSON(event)">
-        </div>
-
-        <div style="padding-top:12px;border-top:1px dashed var(--border);font-size:0.8rem">
-          <div style="font-weight:700;margin-bottom:8px">☁️ Supabase クラウド同期（PC・スマホ間）</div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:8px">
-            <input type="url" id="sb-url" placeholder="Project URL (https://xxxx.supabase.co)">
-            <input type="password" id="sb-key" placeholder="Publishable / Anon Key">
-            <input type="text" id="sb-room" placeholder="同期ルームID（例: my-budget-99）">
-          </div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <button type="button" class="btn-primary-sm" onclick="saveSupabaseConfigAndSync()">保存して今すぐ同期</button>
-            <button type="button" class="btn-pill" onclick="pullFromSupabase(true)">⬇️ クラウドから取得</button>
-            <button type="button" class="btn-pill" onclick="pushToSupabase(true)">⬆️ クラウドへ強制送信</button>
-            <span id="sb-sync-status" style="color:var(--muted);font-size:0.76rem">未設定（ローカル保存のみ）</span>
-          </div>
         </div>
       </div>
     </div>
@@ -163,7 +168,7 @@
         </div>
         <div class="budget-input-wrap">
           <label for="monthly-budget-input">目標予算(円):</label>
-          <input type="number" id="monthly-budget-input" min="0" step="1000" placeholder="例: 100000" onchange="saveBudget()">
+          <input type="number" id="monthly-budget-input" inputmode="numeric" min="0" step="1000" placeholder="例: 100000" onchange="saveBudget()">
         </div>
       </div>
       <div class="progress-track">
@@ -184,8 +189,8 @@
           <option value="card">クレカ</option>
         </select>
         <select id="category" title="カテゴリ"></select>
-        <input type="number" id="amount" placeholder="金額 (円)" min="1" required>
-        <input type="number" id="split-days" placeholder="日数(1)" min="1" max="365" value="1" title="消耗品の日割り日数（1なら通常計上）">
+        <input type="number" id="amount" inputmode="numeric" placeholder="金額 (円)" min="1" required>
+        <input type="number" id="split-days" inputmode="numeric" placeholder="日数(1)" min="1" max="365" value="1" title="消耗品の日割り日数（1なら通常計上）">
         <input type="text" id="memo" placeholder="メモ（例: 米5kg、ランチ）">
         <button type="submit" class="btn-add">＋ 追加</button>
       </form>
@@ -193,14 +198,14 @@
       <div class="due-inline" id="due-date-row">
         <span style="color:var(--card-badge);font-weight:700">💳 クレカ支払期日（自動計算）:</span>
         <input type="date" id="due-date">
-        <span style="color:var(--muted);font-size:0.75rem">※締め日ルール変更は上部の「固定費・設定・出力」から変更できます</span>
+        <span style="color:var(--muted);font-size:0.75rem">※締め日ルール変更は上部の「設定・同期」から変更できます</span>
       </div>
     </div>
 
     <div class="visual-grid">
       <div class="panel-card">
         <div class="section-title">
-          <span>📅 収支カレンダー（クリックで日付連動・絞り込み）</span>
+          <span>📅 収支カレンダー（タップで日付連動）</span>
           <button type="button" class="btn-pill" id="clear-day-filter" style="display:none;padding:3px 10px;font-size:0.73rem" onclick="selectDay(null)">選択解除</button>
         </div>
         <div class="cal-grid" id="calendar-grid"></div>
