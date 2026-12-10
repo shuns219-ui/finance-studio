@@ -4,6 +4,7 @@ const THEME_KEY = 'personal_budget_theme_v4';
 const CAT_KEY = 'personal_budget_categories_v4';
 const CARD_RULE_KEY = 'personal_budget_card_rule_v4';
 const FIXED_KEY = 'personal_budget_fixed_costs_v4';
+const SB_CONFIG_KEY = 'personal_budget_supabase_v4';
 
 const DEFAULT_CATEGORIES = [
   { name: '食費', color: '#ef4444' },
@@ -25,11 +26,156 @@ let cardRule = JSON.parse(localStorage.getItem(CARD_RULE_KEY)) || {
 };
 let fixedCosts = JSON.parse(localStorage.getItem(FIXED_KEY)) || [];
 let currentTheme = localStorage.getItem(THEME_KEY) || 'light';
+let sbConfig = JSON.parse(localStorage.getItem(SB_CONFIG_KEY)) || {
+  url: '',
+  key: '',
+  roomKey: ''
+};
+let isApplyingRemoteState = false;
 
 const todayObj = new Date();
 let viewYear = todayObj.getFullYear();
 let viewMonth = todayObj.getMonth() + 1;
 let selectedDateStr = null;
+
+function setSyncStatus(text) {
+  const el = document.getElementById('sb-sync-status');
+  if (el) el.textContent = text;
+}
+
+function initSupabaseUI() {
+  const urlEl = document.getElementById('sb-url');
+  const keyEl = document.getElementById('sb-key');
+  const roomEl = document.getElementById('sb-room');
+  if (urlEl) urlEl.value = sbConfig.url || '';
+  if (keyEl) keyEl.value = sbConfig.key || '';
+  if (roomEl) roomEl.value = sbConfig.roomKey || '';
+  if (sbConfig.url && sbConfig.key && sbConfig.roomKey) {
+    setSyncStatus(`同期先: ${sbConfig.roomKey}（待機中）`);
+  }
+}
+
+function buildStatePayload() {
+  return {
+    transactions,
+    monthlyBudgets,
+    categories,
+    cardRule,
+    fixedCosts
+  };
+}
+
+function applyStatePayload(parsed) {
+  if (!parsed || !Array.isArray(parsed.transactions)) return false;
+  isApplyingRemoteState = true;
+  try {
+    transactions = parsed.transactions;
+    monthlyBudgets = parsed.monthlyBudgets || {};
+    if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+      categories = parsed.categories;
+      localStorage.setItem(CAT_KEY, JSON.stringify(categories));
+    }
+    if (parsed.cardRule) {
+      cardRule = parsed.cardRule;
+      localStorage.setItem(CARD_RULE_KEY, JSON.stringify(cardRule));
+      initCardRuleUI();
+    }
+    if (Array.isArray(parsed.fixedCosts)) {
+      fixedCosts = parsed.fixedCosts;
+      localStorage.setItem(FIXED_KEY, JSON.stringify(fixedCosts));
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+    localStorage.setItem(BUDGET_KEY, JSON.stringify(monthlyBudgets));
+    renderCategoryOptions();
+    render();
+    return true;
+  } finally {
+    isApplyingRemoteState = false;
+  }
+}
+
+async function pushToSupabase(showAlert = false) {
+  if (isApplyingRemoteState) return;
+  if (!sbConfig.url || !sbConfig.key || !sbConfig.roomKey) {
+    if (showAlert) alert('URL・APIキー・同期ルームIDを入力してください');
+    return;
+  }
+
+  const endpoint = `${sbConfig.url.replace(/\/+$/, '')}/rest/v1/finance_states?on_conflict=room_key`;
+  setSyncStatus('クラウドへ保存中...');
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': sbConfig.key,
+        'Authorization': `Bearer ${sbConfig.key}`,
+        'Prefer': 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify([{
+        room_key: sbConfig.roomKey,
+        payload: buildStatePayload(),
+        updated_at: new Date().toISOString()
+      }])
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const nowTime = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+    setSyncStatus(`同期完了（${nowTime} 送信）`);
+    if (showAlert) alert('現在のデータをクラウドへ送信しました');
+  } catch (err) {
+    console.error(err);
+    setSyncStatus('クラウド送信エラー（ローカルには保存済み）');
+    if (showAlert) alert('クラウド送信に失敗しました。URL・キー・SQL設定を確認してください。');
+  }
+}
+
+async function pullFromSupabase(showAlert = false) {
+  if (!sbConfig.url || !sbConfig.key || !sbConfig.roomKey) {
+    if (showAlert) alert('URL・APIキー・同期ルームIDを入力してください');
+    return;
+  }
+
+  const encodedRoom = encodeURIComponent(sbConfig.roomKey);
+  const endpoint = `${sbConfig.url.replace(/\/+$/, '')}/rest/v1/finance_states?room_key=eq.${encodedRoom}&select=payload,updated_at`;
+  setSyncStatus('クラウドから取得中...');
+
+  try {
+    const res = await fetch(endpoint, {
+      headers: {
+        'apikey': sbConfig.key,
+        'Authorization': `Bearer ${sbConfig.key}`
+      }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rows = await res.json();
+
+    if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
+      applyStatePayload(rows[0].payload);
+      const t = rows[0].updated_at ? new Date(rows[0].updated_at).toLocaleString('ja-JP') : '最新';
+      setSyncStatus(`同期完了（更新: ${t}）`);
+      if (showAlert) alert('クラウドの最新データを反映しました');
+    } else {
+      setSyncStatus('クラウドに未作成（追加すると保存されます）');
+      if (showAlert) alert('クラウド側にまだデータがありません。データを追加するか「強制送信」を押してください。');
+    }
+  } catch (err) {
+    console.error(err);
+    setSyncStatus('クラウド取得エラー');
+    if (showAlert) alert('クラウドからの取得に失敗しました。URL・キー・SQL実行を確認してください。');
+  }
+}
+
+async function saveSupabaseConfigAndSync() {
+  sbConfig = {
+    url: document.getElementById('sb-url').value.trim(),
+    key: document.getElementById('sb-key').value.trim(),
+    roomKey: document.getElementById('sb-room').value.trim()
+  };
+  localStorage.setItem(SB_CONFIG_KEY, JSON.stringify(sbConfig));
+  await pullFromSupabase(true);
+}
 
 function toggleToolsDrawer() {
   const box = document.getElementById('tools-drawer');
@@ -50,7 +196,10 @@ function getCategoryColor(catName) {
   return found ? found.color : '#64748b';
 }
 
-function saveCategories() { localStorage.setItem(CAT_KEY, JSON.stringify(categories)); }
+function saveCategories() {
+  localStorage.setItem(CAT_KEY, JSON.stringify(categories));
+  pushToSupabase();
+}
 
 function renderCategoryOptions() {
   ['category', 'fixed-category'].forEach(id => {
@@ -173,6 +322,7 @@ function saveCardRule() {
   if (txDateVal) {
     document.getElementById('due-date').value = calcCardDueDateByRule(txDateVal);
   }
+  pushToSupabase();
 }
 
 function syncFormDates(newTxDateStr, forceDueUpdate = false) {
@@ -206,7 +356,10 @@ function toggleDueDateField() {
   }
 }
 
-function saveFixedCosts() { localStorage.setItem(FIXED_KEY, JSON.stringify(fixedCosts)); }
+function saveFixedCosts() {
+  localStorage.setItem(FIXED_KEY, JSON.stringify(fixedCosts));
+  pushToSupabase();
+}
 
 function addFixedCost(e) {
   e.preventDefault();
@@ -297,7 +450,10 @@ function applyFixedCostsToCurrentMonth() {
   alert(`${viewYear}年${viewMonth}月に固定費を ${addedCount}件 追加しました` + (skippedCount > 0 ? `（登録済み ${skippedCount}件 はスキップ）` : ''));
 }
 
-function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions)); }
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+  pushToSupabase();
+}
 
 function saveBudget() {
   const val = parseInt(document.getElementById('monthly-budget-input').value, 10);
@@ -305,6 +461,7 @@ function saveBudget() {
   if (!isNaN(val) && val > 0) monthlyBudgets[key] = val;
   else delete monthlyBudgets[key];
   localStorage.setItem(BUDGET_KEY, JSON.stringify(monthlyBudgets));
+  pushToSupabase();
   render();
 }
 
@@ -836,7 +993,7 @@ function exportCSV() {
 function exportJSON() {
   const now = new Date();
   const stamp = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}_${pad2(now.getHours())}${pad2(now.getMinutes())}`;
-  const payload = { transactions, monthlyBudgets, categories, cardRule, fixedCosts };
+  const payload = buildStatePayload();
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -853,26 +1010,8 @@ function importJSON(event) {
   reader.onload = (e) => {
     try {
       const parsed = JSON.parse(e.target.result);
-      if (Array.isArray(parsed.transactions)) {
-        transactions = parsed.transactions;
-        monthlyBudgets = parsed.monthlyBudgets || {};
-        if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
-          categories = parsed.categories;
-          saveCategories();
-        }
-        if (parsed.cardRule) {
-          cardRule = parsed.cardRule;
-          localStorage.setItem(CARD_RULE_KEY, JSON.stringify(cardRule));
-          initCardRuleUI();
-        }
-        if (Array.isArray(parsed.fixedCosts)) {
-          fixedCosts = parsed.fixedCosts;
-          saveFixedCosts();
-        }
-        saveData();
-        localStorage.setItem(BUDGET_KEY, JSON.stringify(monthlyBudgets));
-        renderCategoryOptions();
-        render();
+      if (applyStatePayload(parsed)) {
+        pushToSupabase();
         alert('バックアップを復元しました');
       } else {
         alert('ファイル形式が正しくありません');
@@ -887,8 +1026,13 @@ function importJSON(event) {
 
 const initDate = toDateStr(todayObj.getFullYear(), todayObj.getMonth() + 1, todayObj.getDate());
 initCardRuleUI();
+initSupabaseUI();
 document.getElementById('tx-date').value = initDate;
 document.getElementById('due-date').value = calcCardDueDateByRule(initDate);
 renderCategoryOptions();
 applyTheme(currentTheme);
 render();
+
+if (sbConfig.url && sbConfig.key && sbConfig.roomKey) {
+  pullFromSupabase(false);
+}

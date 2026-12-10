@@ -37,7 +37,7 @@
         <button type="button" class="tab-btn active" onclick="switchToolTab('fixed', this)">📌 固定費テンプレ</button>
         <button type="button" class="tab-btn" onclick="switchToolTab('cat', this)">🎨 カテゴリ・色設定</button>
         <button type="button" class="tab-btn" onclick="switchToolTab('card', this)">💳 クレカ締め日ルール</button>
-        <button type="button" class="tab-btn" onclick="switchToolTab('io', this)">💾 バックアップ・CSV</button>
+        <button type="button" class="tab-btn" onclick="switchToolTab('io', this)">💾 同期・バックアップ</button>
       </div>
 
       <div class="tab-pane active" id="tab-fixed">
@@ -93,11 +93,26 @@
       </div>
 
       <div class="tab-pane" id="tab-io">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
           <button type="button" class="btn-pill" onclick="exportCSV()">📄 CSV出力</button>
           <button type="button" class="btn-pill" onclick="exportJSON()">💾 JSONバックアップ保存</button>
           <button type="button" class="btn-pill" onclick="document.getElementById('import-file').click()">📂 JSONバックアップ復元</button>
           <input type="file" id="import-file" accept=".json" style="display:none" onchange="importJSON(event)">
+        </div>
+
+        <div style="padding-top:12px;border-top:1px dashed var(--border);font-size:0.8rem">
+          <div style="font-weight:700;margin-bottom:8px">☁️ Supabase クラウド同期（PC・スマホ間）</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:8px">
+            <input type="url" id="sb-url" placeholder="Project URL (https://xxxx.supabase.co)">
+            <input type="password" id="sb-key" placeholder="Publishable / Anon Key">
+            <input type="text" id="sb-room" placeholder="同期ルームID（例: my-budget-99）">
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <button type="button" class="btn-primary-sm" onclick="saveSupabaseConfigAndSync()">保存して今すぐ同期</button>
+            <button type="button" class="btn-pill" onclick="pullFromSupabase(true)">⬇️ クラウドから取得</button>
+            <button type="button" class="btn-pill" onclick="pushToSupabase(true)">⬆️ クラウドへ強制送信</button>
+            <span id="sb-sync-status" style="color:var(--muted);font-size:0.76rem">未設定（ローカル保存のみ）</span>
+          </div>
         </div>
       </div>
     </div>
