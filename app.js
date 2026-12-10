@@ -704,15 +704,21 @@ function render() {
     const elapsedDays = Math.max(1, todayObj.getDate());
     const remainingDays = Math.max(0, data.daysInMonth - todayObj.getDate());
     const spentSoFar = data.paidCashVariableExpense;
-    const projectedVariable = (spentSoFar / elapsedDays) * remainingDays + spentSoFar;
-    const projectedCashOut = projectedVariable + data.paidFixedAndCardExpense;
-    const projectedUsageTotal = projectedVariable + data.paidFixedExpense + data.usedCardInMonth;
+    const projectedCashVariable = (spentSoFar / elapsedDays) * remainingDays + spentSoFar;
 
-    dynLabel.textContent = '月末着地予測（利用ベース）';
+    // 当月クレカ利用額も経過日数で平均化して月末まで伸ばす
+    const paceBaseSoFar = spentSoFar + data.usedCardInMonth;
+    const paceProjected = (paceBaseSoFar / elapsedDays) * data.daysInMonth;
+    const projectedPaceTotal = paceProjected + data.paidFixedExpense;
+
+    // 参考：従来の支払ベース予測
+    const projectedCashOut = projectedCashVariable + data.paidFixedAndCardExpense;
+
+    dynLabel.textContent = '月末着地予測（利用ペース）';
     dynBadge.textContent = `経過${elapsedDays}日 / 残${remainingDays}日`;
-    dynValue.textContent = formatYen(projectedUsageTotal);
+    dynValue.textContent = formatYen(projectedPaceTotal);
     dynValue.className = 'kpi-value warning-text';
-    dynSub.textContent = `変動予測 ${formatYen(projectedVariable)} ＋ 当月カード利用 ${formatYen(data.usedCardInMonth)} / 支払ベース予測 ${formatYen(projectedCashOut)}`;
+    dynSub.textContent = `日割りペース(現金+カード) ${formatYen(paceProjected)} ＋ 固定費 ${formatYen(data.paidFixedExpense)} / 支払ベース ${formatYen(projectedCashOut)}`;
   } else if (monthOffset === 1) {
     dynLabel.textContent = `${data.pm}月 クレカ使用料`;
     dynBadge.textContent = '先月利用分';
