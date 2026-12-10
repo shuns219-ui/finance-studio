@@ -8,9 +8,9 @@ const SB_CONFIG_KEY = 'personal_budget_supabase_v4';
 
 // ここに自分の Project URL と Publishable key を入れておくと、新端末での入力を省略できます
 const DEFAULT_SB_CONFIG = {
-  url: '',
-  key: '',
-  roomKey: ''
+  url: 'https://mulmpmwitcfpcxgtfgxa.supabase.co',
+  key: 'sb_publishable_DENogSYt4f0jivlLR601gw_zjjggLk9',
+  roomKey: 'budget1'
 };
 
 const DEFAULT_CATEGORIES = [
@@ -50,11 +50,17 @@ if (roomFromUrl) {
 
 let isApplyingRemoteState = false;
 let syncDebounceTimer = null;
+let manualCalendarExpand = null;
+let latestMonthViewData = null;
 
 const todayObj = new Date();
 let viewYear = todayObj.getFullYear();
 let viewMonth = todayObj.getMonth() + 1;
 let selectedDateStr = null;
+
+function isMobileViewport() {
+  return window.innerWidth <= 768;
+}
 
 function setSyncStatus(text) {
   const el = document.getElementById('sb-sync-status');
@@ -508,21 +514,171 @@ function changeMonth(delta) {
   if (viewMonth > 12) { viewMonth = 1; viewYear++; }
   if (viewMonth < 1) { viewMonth = 12; viewYear--; }
   selectedDateStr = null;
+  updateMobileTodayPill();
   render();
+}
+
+function jumpToToday() {
+  viewYear = todayObj.getFullYear();
+  viewMonth = todayObj.getMonth() + 1;
+  selectedDateStr = null;
+  updateMobileTodayPill();
+  render();
+  const calEl = document.getElementById('sec-calendar');
+  if (calEl) calEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function updateMobileTodayPill() {
+  const btn = document.getElementById('mobile-today-btn');
+  if (!btn) return;
+  const isCurrentMonth = (viewYear === todayObj.getFullYear() && viewMonth === (todayObj.getMonth() + 1));
+  btn.classList.toggle('visible', !isCurrentMonth || Boolean(selectedDateStr));
 }
 
 function selectDay(dateStr) {
   if (!dateStr) {
     selectedDateStr = null;
+    closeDaySheet();
+    updateMobileTodayPill();
     render();
     return;
   }
-  selectedDateStr = (selectedDateStr === dateStr) ? null : dateStr;
-  if (selectedDateStr) {
-    syncFormDates(selectedDateStr, true);
-  }
+  selectedDateStr = dateStr;
+  syncFormDates(selectedDateStr, true);
+  updateMobileTodayPill();
   render();
+
+  if (isMobileViewport()) {
+    openDaySheet(dateStr);
+  }
 }
+
+/* Mobile Bottom Sheet for selected date */
+function openDaySheet(dateStr) {
+  const sheet = document.getElementById('day-detail-sheet');
+  const backdrop = document.getElementById('day-sheet-backdrop');
+  const titleEl = document.getElementById('sheet-date-title');
+  const subEl = document.getElementById('sheet-date-summary');
+  const bodyEl = document.getElementById('sheet-tx-list');
+  if (!sheet || !latestMonthViewData) return;
+
+  const entries = latestMonthViewData.calDayEntries[dateStr] || [];
+  let expSum = 0;
+  let incSum = 0;
+  entries.forEach(it => {
+    if (it.type === 'income') incSum += it.amount;
+    else expSum += it.amount;
+  });
+
+  titleEl.textContent = dateStr;
+  subEl.textContent = `支出 ${formatYen(expSum)} / 収入 ${formatYen(incSum)} (${entries.length}件)`;
+
+  if (entries.length === 0) {
+    bodyEl.innerHTML = '<div class="empty" style="padding:24px 0">この日の明細はありません</div>';
+  } else {
+    bodyEl.innerHTML = entries.map(it => {
+      const sign = it.type === 'income' ? '+' : '-';
+      const cls = it.type === 'income' ? 'income-text' : 'expense-text';
+      return `
+        <div class="sheet-tx-row">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0">
+            <span class="legend-dot" style="background:${it.color}"></span>
+            <div style="min-width:0">
+              <div style="font-weight:700;font-size:0.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(it.label)}</div>
+              <div style="font-size:0.72rem;color:var(--muted)">${escapeHtml(it.category)}</div>
+            </div>
+          </div>
+          <div class="${cls}" style="font-weight:800;font-size:0.92rem;flex-shrink:0">${sign}${formatYen(it.amount)}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  backdrop.classList.add('active');
+  sheet.classList.add('active');
+}
+
+function closeDaySheet() {
+  const sheet = document.getElementById('day-detail-sheet');
+  const backdrop = document.getElementById('day-sheet-backdrop');
+  if (sheet) sheet.classList.remove('active');
+  if (backdrop) backdrop.classList.remove('active');
+}
+
+function addFromDaySheet() {
+  closeDaySheet();
+  openMobileQuickSheet();
+}
+
+function openMobileQuickSheet() {
+  const entryEl = document.getElementById('sec-entry');
+  if (entryEl) {
+    entryEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => {
+      const amtInput = document.getElementById('amount');
+      if (amtInput) amtInput.focus();
+    }, 320);
+  }
+}
+
+function mobileNavTo(sectionId, btnEl) {
+  document.querySelectorAll('.mobile-bottom-nav .nav-item').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  const target = document.getElementById(sectionId);
+  if (target) {
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function mobileOpenSettings(btnEl) {
+  document.querySelectorAll('.mobile-bottom-nav .nav-item').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  const box = document.getElementById('tools-drawer');
+  const topBtn = document.getElementById('tools-toggle-btn');
+  if (!box.classList.contains('active')) {
+    box.classList.add('active');
+    if (topBtn) topBtn.classList.add('active');
+  }
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* Scroll-triggered & Manual Calendar Zoom Expansion */
+function setCalendarExpandedState(expanded) {
+  const panel = document.getElementById('calendar-panel');
+  const btn = document.getElementById('cal-zoom-btn');
+  if (!panel) return;
+  panel.classList.toggle('cal-expanded', expanded);
+  if (btn) {
+    btn.textContent = expanded ? '⤡ 標準サイズ' : '⤢ 拡大表示';
+    btn.classList.toggle('active', expanded);
+  }
+}
+
+function toggleCalendarExpand() {
+  const panel = document.getElementById('calendar-panel');
+  if (!panel) return;
+  const nextState = !panel.classList.contains('cal-expanded');
+  manualCalendarExpand = nextState;
+  setCalendarExpandedState(nextState);
+}
+
+function handleScrollCalendarZoom() {
+  if (!isMobileViewport()) {
+    setCalendarExpandedState(false);
+    return;
+  }
+  if (manualCalendarExpand !== null) return;
+
+  const panel = document.getElementById('calendar-panel');
+  if (!panel) return;
+  const rect = panel.getBoundingClientRect();
+  // カレンダーが画面上部付近までスクロールされたら自動で大きく展開する
+  const shouldExpand = rect.top <= 170 && rect.bottom >= 180;
+  setCalendarExpandedState(shouldExpand);
+}
+
+window.addEventListener('scroll', handleScrollCalendarZoom, { passive: true });
+window.addEventListener('resize', handleScrollCalendarZoom, { passive: true });
 
 function getNextMonth(y, m) {
   let ny = y, nm = m + 1;
@@ -592,6 +748,7 @@ function buildMonthViewData(y, m) {
         const label = days > 1 ? `${shortLabel}(${i + 1}/${days}日)` : shortLabel;
         calDayEntries[dStr].push({
           label,
+          shortLabel,
           amount: dailyAmount,
           type: tx.type,
           category: tx.category,
@@ -683,6 +840,7 @@ function buildMonthViewData(y, m) {
 
 function render() {
   const data = buildMonthViewData(viewYear, viewMonth);
+  latestMonthViewData = data;
   const monthOffset = getMonthOffsetFromCurrent(viewYear, viewMonth);
 
   document.getElementById('current-month-label').textContent = `${viewYear}年${viewMonth}月`;
@@ -706,19 +864,17 @@ function render() {
     const spentSoFar = data.paidCashVariableExpense;
     const projectedCashVariable = (spentSoFar / elapsedDays) * remainingDays + spentSoFar;
 
-    // 当月クレカ利用額も経過日数で平均化して月末まで伸ばす
+    // クレカ利用分も含めて経過日数で平均化し、月末まで日割り換算で伸ばす
     const paceBaseSoFar = spentSoFar + data.usedCardInMonth;
-    const paceProjected = (paceBaseSoFar / elapsedDays) * data.daysInMonth;
-    const projectedPaceTotal = paceProjected + data.paidFixedExpense;
-
-    // 参考：従来の支払ベース予測
+    const projectedPaceVariable = (paceBaseSoFar / elapsedDays) * data.daysInMonth;
+    const projectedPaceTotal = projectedPaceVariable + data.paidFixedExpense;
     const projectedCashOut = projectedCashVariable + data.paidFixedAndCardExpense;
 
     dynLabel.textContent = '月末着地予測（利用ペース）';
     dynBadge.textContent = `経過${elapsedDays}日 / 残${remainingDays}日`;
     dynValue.textContent = formatYen(projectedPaceTotal);
     dynValue.className = 'kpi-value warning-text';
-    dynSub.textContent = `日割りペース(現金+カード) ${formatYen(paceProjected)} ＋ 固定費 ${formatYen(data.paidFixedExpense)} / 支払ベース ${formatYen(projectedCashOut)}`;
+    dynSub.textContent = `日割りペース ${formatYen(projectedPaceVariable)} ＋ 固定費 ${formatYen(data.paidFixedExpense)} / 支払ベース ${formatYen(projectedCashOut)}`;
   } else if (monthOffset === 1) {
     dynLabel.textContent = `${data.pm}月 クレカ使用料`;
     dynBadge.textContent = '先月利用分';
@@ -778,15 +934,17 @@ function render() {
   renderCalendar(data.calDayEntries, data.daysInMonth);
   renderPieChart(data.categoryPaidExpense, data.paidMonthExpense);
   renderList(data.relatedTxList);
+  updateMobileTodayPill();
 }
 
 function renderCalendar(calDayEntries, daysInMonth) {
   const grid = document.getElementById('calendar-grid');
   grid.innerHTML = '';
 
-  ['日', '月', '火', '水', '木', '金', '土'].forEach(d => {
+  const dows = ['日', '月', '火', '水', '木', '金', '土'];
+  dows.forEach((d, idx) => {
     const el = document.createElement('div');
-    el.className = 'cal-dow';
+    el.className = 'cal-dow' + (idx === 0 ? ' sun' : idx === 6 ? ' sat' : '');
     el.textContent = d;
     grid.appendChild(el);
   });
@@ -799,12 +957,14 @@ function renderCalendar(calDayEntries, daysInMonth) {
   }
 
   const todayStr = toDateStr(todayObj.getFullYear(), todayObj.getMonth() + 1, todayObj.getDate());
+  const mobileMode = isMobileViewport();
 
   for (let d = 1; d <= daysInMonth; d++) {
     const dStr = toDateStr(viewYear, viewMonth, d);
+    const dow = new Date(viewYear, viewMonth - 1, d).getDay();
     const items = calDayEntries[dStr] || [];
     const cell = document.createElement('div');
-    cell.className = 'cal-cell';
+    cell.className = 'cal-cell' + (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '');
     if (dStr === todayStr) cell.classList.add('today');
     if (dStr === selectedDateStr) cell.classList.add('selected');
     cell.onclick = () => selectDay(dStr);
@@ -812,6 +972,15 @@ function renderCalendar(calDayEntries, daysInMonth) {
     const itemsHtml = items.map(it => {
       const sign = it.type === 'income' ? '+' : '-';
       const cls = it.type === 'income' ? 'income-text' : 'expense-text';
+      if (mobileMode) {
+        // TimeTree-like colored pill badge on mobile
+        const shortAmt = Math.round(it.amount).toLocaleString();
+        return `
+          <div class="cal-item-pill" style="background:${it.color}" title="[${escapeHtml(it.category)}] ${escapeHtml(it.label)}: ${sign}${formatYen(it.amount)}">
+            ${escapeHtml(it.shortLabel)} ¥${shortAmt}
+          </div>
+        `;
+      }
       return `
         <div class="cal-item-line" style="border-left-color:${it.color}" title="[${escapeHtml(it.category)}] ${escapeHtml(it.label)}: ${sign}${formatYen(it.amount)}">
           <span class="cal-item-label">${escapeHtml(it.label)}</span>
@@ -821,7 +990,7 @@ function renderCalendar(calDayEntries, daysInMonth) {
     }).join('');
 
     cell.innerHTML = `
-      <div class="cal-day-num">${d}</div>
+      <div class="cal-day-head"><span class="cal-day-num">${d}</span></div>
       <div class="cal-items">${itemsHtml}</div>
     `;
     grid.appendChild(cell);
