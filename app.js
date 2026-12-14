@@ -8,9 +8,9 @@ const SB_CONFIG_KEY = 'personal_budget_supabase_v4';
 
 // ここに自分の Project URL と Publishable key を入れておくと、新端末での入力を省略できます
 const DEFAULT_SB_CONFIG = {
-  url: '',
-  key: '',
-  roomKey: ''
+  url: 'https://mulmpmwitcfpcxgtfgxa.supabase.co',
+  key: 'sb_publishable_DENogSYt4f0jivlLR601gw_zjjggLk9',
+  roomKey: 'budget1'
 };
 
 const DEFAULT_CATEGORIES = [
@@ -1084,7 +1084,63 @@ function renderList(relatedTxList) {
 
   filtered.sort((a, b) => b.tx.date.localeCompare(a.tx.date));
 
+  // 日付ごとの小計（日割り選択時は日割り単価ベース）を計算
+  const dailyTotalsMap = {};
+  if (selectedDateStr) {
+    let dayExp = 0;
+    let dayInc = 0;
+    filtered.forEach(({ tx, days, dailyAmount }) => {
+      const targetAmt = days > 1 ? dailyAmount : tx.amount;
+      if (tx.type === 'income') dayInc += targetAmt;
+      else dayExp += targetAmt;
+    });
+    dailyTotalsMap[selectedDateStr] = { exp: dayExp, inc: dayInc };
+  } else {
+    filtered.forEach(({ tx }) => {
+      if (!dailyTotalsMap[tx.date]) dailyTotalsMap[tx.date] = { exp: 0, inc: 0 };
+      if (tx.type === 'income') dailyTotalsMap[tx.date].inc += tx.amount;
+      else dailyTotalsMap[tx.date].exp += tx.amount;
+    });
+  }
+
+  const appendDailySummaryRow = (dateStr) => {
+    const sum = dailyTotalsMap[dateStr] || { exp: 0, inc: 0 };
+    const net = sum.inc - sum.exp;
+    const parts = [];
+    if (sum.exp > 0) parts.push(`支出: <span class="expense-text">-${formatYen(sum.exp)}</span>`);
+    if (sum.inc > 0) parts.push(`収入: <span class="income-text">+${formatYen(sum.inc)}</span>`);
+    if (sum.exp === 0 && sum.inc === 0) parts.push(`¥0`);
+    if (sum.exp > 0 && sum.inc > 0) {
+      const netCls = net >= 0 ? 'income-text' : 'expense-text';
+      const netSign = net >= 0 ? '+' : '-';
+      parts.push(`差引: <span class="${netCls}">${netSign}${formatYen(Math.abs(net))}</span>`);
+    }
+
+    const sumTr = document.createElement('tr');
+    sumTr.style.background = 'var(--card-subtle)';
+    sumTr.innerHTML = `
+      <td colspan="5" style="font-weight:700;font-size:0.78rem;color:var(--muted);padding:7px 14px">
+        📅 ${dateStr} 合計
+      </td>
+      <td colspan="2" class="amount-col" style="font-size:0.8rem;padding:7px 14px;text-align:right">
+        ${parts.join(' / ')}
+      </td>
+    `;
+    listEl.appendChild(sumTr);
+  };
+
+  if (selectedDateStr && filtered.length > 0) {
+    appendDailySummaryRow(selectedDateStr);
+  }
+
+  let currentGroupDate = null;
+
   filtered.forEach(({ tx, index, method, days, dailyAmount, effectiveDueDate, hitPaymentInMonth, hitUsedInMonth }) => {
+    if (!selectedDateStr && tx.date !== currentGroupDate) {
+      currentGroupDate = tx.date;
+      appendDailySummaryRow(currentGroupDate);
+    }
+
     const tr = document.createElement('tr');
     const sign = tx.type === 'income' ? '+' : '-';
     const colorClass = tx.type === 'income' ? 'income-text' : 'expense-text';
@@ -1092,9 +1148,16 @@ function renderList(relatedTxList) {
     const badgeLabel = method === 'card' ? 'クレカ' : '現金・口座';
     const catColor = getCategoryColor(tx.category);
 
+    const isDailySplitView = Boolean(selectedDateStr) && days > 1;
+    const displayAmount = isDailySplitView ? dailyAmount : tx.amount;
+
     let tags = `<span class="badge ${badgeClass}">${badgeLabel}</span>`;
     if (tx.fixedId) tags += `<span class="badge badge-fixed">固定費</span>`;
-    if (days > 1) tags += `<span class="badge badge-split">${days}日割 (${formatYen(dailyAmount)}/日)</span>`;
+    if (days > 1) {
+      tags += isDailySplitView
+        ? `<span class="badge badge-split">${days}日割（総額 ${formatYen(tx.amount)}）</span>`
+        : `<span class="badge badge-split">${days}日割 (${formatYen(dailyAmount)}/日)</span>`;
+    }
     if (method === 'card') {
       if (hitUsedInMonth && !hitPaymentInMonth) tags += `<span class="badge badge-due">買掛（未計上）</span>`;
       else if (hitPaymentInMonth) tags += `<span class="badge badge-due">当月支払計上</span>`;
@@ -1108,7 +1171,7 @@ function renderList(relatedTxList) {
       <td>${tags}</td>
       <td><span class="cat-dot-inline" style="background:${catColor}"></span>${escapeHtml(tx.category)}</td>
       <td>${escapeHtml(tx.memo || '-')}</td>
-      <td class="amount-col ${colorClass}">${sign}${formatYen(tx.amount)}</td>
+      <td class="amount-col ${colorClass}">${sign}${formatYen(displayAmount)}</td>
       <td>
         <button type="button" class="action-btn" onclick="editTx(${index})">編集</button>
         <button type="button" class="action-btn del-btn" onclick="removeTx(${index})">削除</button>
