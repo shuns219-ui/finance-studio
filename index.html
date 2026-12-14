@@ -1,305 +1,303 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FINANCE STUDIO</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>FINANCE STUDIO — 個人予算管理ダッシュボード</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="container">
-    <!-- App Header -->
     <header class="app-header">
       <div class="header-left">
         <div class="brand">
-          <div class="brand-icon">FS</div>
+          <div class="brand-icon">¥</div>
           <div>
             <h1>FINANCE STUDIO</h1>
-            <div class="brand-sub">Personal Cashflow &amp; Daily Amortization</div>
+            <div class="brand-sub">Personal Budget & Cashflow</div>
           </div>
         </div>
-
         <div class="month-nav">
-          <button type="button" onclick="changeMonth(-1)" aria-label="前月">◀</button>
-          <span id="current-month-label" class="month-label">2026年12月</span>
-          <button type="button" onclick="changeMonth(1)" aria-label="次月">▶</button>
+          <button type="button" onclick="changeMonth(-1)" title="前月">◀</button>
+          <span class="month-label" id="current-month-label">2026年12月</span>
+          <button type="button" onclick="changeMonth(1)" title="翌月">▶</button>
         </div>
       </div>
-
       <div class="header-actions">
-        <button type="button" class="btn-pill" onclick="jumpToToday()">今日</button>
-        <button type="button" id="tools-toggle-btn" class="btn-pill" onclick="toggleToolsDrawer()">⚙️ 設定・固定費・同期</button>
-        <button type="button" id="theme-btn" class="btn-pill" onclick="toggleTheme()">🌙 ダーク</button>
+        <button type="button" class="btn-pill" id="tools-toggle-btn" onclick="toggleToolsDrawer()">⚙️ 設定・同期</button>
+        <button type="button" class="btn-pill" id="theme-btn" onclick="toggleTheme()">🌙 ダーク</button>
       </div>
     </header>
 
-    <!-- Collapsible Tools & Settings Drawer -->
-    <section id="tools-drawer" class="drawer-box">
+    <div class="drawer-box" id="tools-drawer">
       <div class="drawer-tabs">
-        <button type="button" class="tab-btn active" onclick="switchToolTab('fixed', this)">🔁 固定費テンプレート</button>
-        <button type="button" class="tab-btn" onclick="switchToolTab('card', this)">💳 クレカ締め日・引落設定</button>
-        <button type="button" class="tab-btn" onclick="switchToolTab('cat', this)">🏷️ カテゴリ管理</button>
-        <button type="button" class="tab-btn" onclick="switchToolTab('sync', this)">☁️ Supabase同期・バックアップ</button>
+        <button type="button" class="tab-btn active" onclick="switchToolTab('fixed', this)">📌 固定費テンプレ</button>
+        <button type="button" class="tab-btn" onclick="switchToolTab('cat', this)">🎨 カテゴリ・色設定</button>
+        <button type="button" class="tab-btn" onclick="switchToolTab('card', this)">💳 クレカ締め日ルール</button>
+        <button type="button" class="tab-btn" onclick="switchToolTab('io', this)">☁️ 自動同期・出力</button>
       </div>
 
-      <!-- Tab: Fixed Costs -->
-      <div id="tab-fixed" class="tab-pane active">
+      <div class="tab-pane active" id="tab-fixed">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+          <span style="font-size:0.8rem;color:var(--muted)">家賃やサブスクを登録しておき、表示中の月に一括計上できます</span>
+          <button type="button" class="btn-primary-sm" id="apply-fixed-btn" onclick="applyFixedCostsToCurrentMonth()">表示月に固定費を一括追加</button>
+        </div>
         <form class="fixed-form" onsubmit="addFixedCost(event)">
-          <input type="text" id="fixed-name" placeholder="項目名（例: 家賃・サブスク）" required />
-          <select id="fixed-method">
-            <option value="cash">現金・口座</option>
-            <option value="card">クレカ</option>
-          </select>
+          <input type="text" id="fixed-name" placeholder="項目名（例: 家賃、サブスク）" required>
+          <select id="fixed-method"><option value="cash">現金・口座</option><option value="card">クレカ</option></select>
           <select id="fixed-category"></select>
-          <input type="number" id="fixed-amount" min="1" placeholder="金額（円）" required />
-          <input type="number" id="fixed-day" min="1" max="31" value="25" placeholder="計上日" />
-          <button type="submit" class="btn-primary-sm">追加</button>
+          <input type="number" id="fixed-amount" inputmode="numeric" placeholder="金額 (円)" min="1" required>
+          <input type="number" id="fixed-day" inputmode="numeric" placeholder="計上日" min="1" max="31" value="25">
+          <button type="submit" class="btn-pill">追加</button>
         </form>
-        <div style="margin-bottom: 10px;">
-          <button type="button" id="apply-fixed-btn" class="btn-primary-sm" onclick="applyFixedCostsToCurrentMonth()">当月に固定費を一括追加 (0件)</button>
-        </div>
-        <div id="fixed-list" class="fixed-list"></div>
+        <div class="fixed-list" id="fixed-list"></div>
       </div>
 
-      <!-- Tab: Credit Card Rule -->
-      <div id="tab-card" class="tab-pane">
-        <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
-          <div>
-            <label style="font-size:0.75rem;color:var(--muted);display:block;margin-bottom:4px;">締め日</label>
-            <select id="card-closing-day" onchange="saveCardRule()">
-              <option value="end">月末締め</option>
-              <option value="15">15日締め</option>
-              <option value="20">20日締め</option>
-              <option value="25">25日締め</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size:0.75rem;color:var(--muted);display:block;margin-bottom:4px;">引落月</label>
-            <select id="card-pay-month-offset" onchange="saveCardRule()">
-              <option value="1">翌月払い</option>
-              <option value="2">翌々月払い</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size:0.75rem;color:var(--muted);display:block;margin-bottom:4px;">引落日</label>
-            <select id="card-pay-day" onchange="saveCardRule()">
-              <option value="10">10日</option>
-              <option value="26">26日</option>
-              <option value="27">27日</option>
-              <option value="end">末日</option>
-            </select>
-          </div>
+      <div class="tab-pane" id="tab-cat">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+          <input type="text" id="new-cat-name" placeholder="新規カテゴリ名（例: 医療・美容）" style="width:220px">
+          <input type="color" id="new-cat-color" value="#ec4899" style="width:44px;height:36px;padding:2px;cursor:pointer">
+          <button type="button" class="btn-primary-sm" onclick="addCategory()">カテゴリ追加</button>
+          <span style="font-size:0.76rem;color:var(--muted)">※丸い色チップをクリックすると既存カテゴリの色も変更できます</span>
+        </div>
+        <div class="cat-chips" id="cat-chips"></div>
+      </div>
+
+      <div class="tab-pane" id="tab-card">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.84rem">
+          <span>締め日：</span>
+          <select id="card-closing-day" onchange="saveCardRule()" style="width:auto">
+            <option value="end">末日締め</option>
+            <option value="10">10日締め</option>
+            <option value="15">15日締め</option>
+            <option value="20">20日締め</option>
+            <option value="25">25日締め</option>
+          </select>
+          <span>→ 引き落とし：</span>
+          <select id="card-pay-month-offset" onchange="saveCardRule()" style="width:auto">
+            <option value="1">翌月</option>
+            <option value="2">翌々月</option>
+          </select>
+          <select id="card-pay-day" onchange="saveCardRule()" style="width:auto">
+            <option value="4">4日払い</option>
+            <option value="10">10日払い</option>
+            <option value="26">26日払い</option>
+            <option value="27">27日払い</option>
+            <option value="end">末日払い</option>
+          </select>
+          <span style="font-size:0.76rem;color:var(--muted)">※クレカ入力時の支払期日が自動計算されます</span>
         </div>
       </div>
 
-      <!-- Tab: Categories -->
-      <div id="tab-cat" class="tab-pane">
-        <div style="display:flex;gap:8px;max-width:420px;align-items:center;">
-          <input type="text" id="new-cat-name" placeholder="新しいカテゴリ名" />
-          <input type="color" id="new-cat-color" value="#6366f1" style="width:46px;padding:2px;height:36px;" />
-          <button type="button" class="btn-primary-sm" onclick="addCategory()">追加</button>
+      <div class="tab-pane" id="tab-io">
+        <div style="padding-bottom:12px;margin-bottom:12px;border-bottom:1px dashed var(--border);font-size:0.8rem">
+          <div style="font-weight:700;margin-bottom:6px">☁️ オートセーブ＆クラウド同期</div>
+          <div style="color:var(--muted);font-size:0.75rem;margin-bottom:8px">
+            URL・Key を埋め込み済みなら、新端末では「同期ルームID」を入れるだけで自動同期します（<code>?room=ID</code> 付きURLでも自動接続）。
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+            <input type="text" id="sb-room" placeholder="同期ルームID（例: shun-budget-2026）" style="max-width:260px">
+            <button type="button" class="btn-primary-sm" onclick="saveSupabaseConfigAndSync()">ルーム保存＆今すぐ同期</button>
+            <button type="button" class="btn-pill" onclick="pullFromSupabase(true)">⬇️ 最新を取得</button>
+          </div>
+          <details style="margin-bottom:8px">
+            <summary style="cursor:pointer;color:var(--muted);font-size:0.75rem">接続URL / APIキーを端末ごとに上書きする</summary>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:8px">
+              <input type="url" id="sb-url" placeholder="Project URL (https://xxxx.supabase.co)">
+              <input type="password" id="sb-key" placeholder="Publishable / Anon Key">
+            </div>
+          </details>
+          <div id="sb-sync-status" style="color:var(--muted);font-size:0.76rem">オートセーブ待機中</div>
         </div>
-        <div id="cat-chips" class="cat-chips"></div>
-      </div>
 
-      <!-- Tab: Supabase Sync & Backup -->
-      <div id="tab-sync" class="tab-pane">
-        <div id="sb-sync-status" style="font-size:0.8rem;font-weight:700;color:var(--primary);margin-bottom:10px;"></div>
-        <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom:10px;">
-          <input type="text" id="sb-room" placeholder="同期ルームID（例: budget1）" />
-          <input type="text" id="sb-url" placeholder="Supabase Project URL" />
-          <input type="password" id="sb-key" placeholder="Supabase Publishable Key" />
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn-primary-sm" onclick="saveSupabaseConfigAndSync()">設定保存 &amp; 同期</button>
-          <button type="button" class="btn-pill" onclick="pullFromSupabase(true)">☁️ 最新を取得</button>
-          <button type="button" class="btn-pill" onclick="pushToSupabase(true)">⬆️ 今すぐ保存</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <button type="button" class="btn-pill" onclick="exportCSV()">📄 CSV出力</button>
-          <button type="button" class="btn-pill" onclick="exportJSON()">💾 JSONバックアップ</button>
-          <label class="btn-pill" style="cursor:pointer;">
-            📂 JSON復元
-            <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
-          </label>
+          <button type="button" class="btn-pill" onclick="exportJSON()">💾 JSONバックアップ保存</button>
+          <button type="button" class="btn-pill" onclick="document.getElementById('import-file').click()">📂 JSONバックアップ復元</button>
+          <input type="file" id="import-file" accept=".json" style="display:none" onchange="importJSON(event)">
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- KPI Cards -->
-    <section class="kpi-grid">
+    <div class="kpi-grid" id="sec-kpi">
       <div class="kpi-card kpi-expense">
         <div class="kpi-top">
-          <span class="kpi-label">当月支払支出</span>
+          <span class="kpi-label">当月 支払ベース支出</span>
           <span class="kpi-tag">キャッシュアウト</span>
         </div>
-        <div id="paid-month-expense" class="kpi-value expense-text">¥0</div>
-        <div id="paid-month-sub" class="kpi-sub">日割り消費: ¥0 / 収入: ¥0</div>
-      </div>
-
-      <div class="kpi-card highlight">
-        <div class="kpi-top">
-          <span id="dynamic-card-label" class="kpi-label">月末着地予測（利用ペース）</span>
-          <span id="dynamic-card-badge" class="kpi-tag">ペース予測</span>
-        </div>
-        <div id="dynamic-card-value" class="kpi-value warning-text">¥0</div>
-        <div id="dynamic-card-sub" class="kpi-sub">-</div>
+        <div class="kpi-value expense-text" id="paid-month-expense">¥0</div>
+        <div class="kpi-sub" id="paid-month-sub">日割り消費: ¥0 / 収入: ¥0</div>
       </div>
 
       <div class="kpi-card kpi-card-used">
         <div class="kpi-top">
-          <span class="kpi-label">当月クレカ利用額</span>
-          <span class="kpi-tag">発生ベース</span>
+          <span class="kpi-label">当月 クレカ利用額</span>
+          <span class="kpi-tag">買掛管理枠</span>
         </div>
-        <div id="used-card-month" class="kpi-value card-accent">¥0</div>
-        <div class="kpi-sub">選択月内のカード決済合計</div>
+        <div class="kpi-value card-accent" id="used-card-month">¥0</div>
+        <div class="kpi-sub">今月カードで決済した利用合計</div>
       </div>
 
       <div class="kpi-card kpi-next-due">
         <div class="kpi-top">
-          <span id="next-month-label" class="kpi-label">翌月 クレカ支払予定</span>
-          <span class="kpi-tag">引落予定</span>
+          <span class="kpi-label" id="next-month-label">翌月 クレカ支払予定</span>
+          <span class="kpi-tag">引き落とし予定</span>
         </div>
-        <div id="next-month-card-due" class="kpi-value warning-text">¥0</div>
-        <div id="next-month-due-detail" class="kpi-sub">-</div>
+        <div class="kpi-value warning-text" id="next-month-card-due">¥0</div>
+        <div class="kpi-sub" id="next-month-due-detail">支払期日が翌月の明細合計</div>
       </div>
-    </section>
 
-    <!-- Monthly Budget Progress -->
-    <section class="budget-panel">
+      <div class="kpi-card highlight">
+        <div class="kpi-top">
+          <span class="kpi-label" id="dynamic-card-label">月末着地予測（利用ペース）</span>
+          <span class="kpi-tag" id="dynamic-card-badge">今月ペース</span>
+        </div>
+        <div class="kpi-value" id="dynamic-card-value">¥0</div>
+        <div class="kpi-sub" id="dynamic-card-sub">日割りペース＋固定費</div>
+      </div>
+    </div>
+
+    <div class="budget-panel">
       <div class="budget-top">
         <div class="budget-metrics">
-          <span id="budget-progress-label">支払実績 ¥0（目標予算 未設定）</span>
-          <span id="daily-allowance-badge" class="daily-allowance-pill" style="display:none;"></span>
+          <span><strong>目標予算消化：</strong><span id="budget-progress-label">未設定</span></span>
+          <span class="daily-allowance-pill" id="daily-allowance-badge" style="display:none">あと1日 ¥0 使える</span>
         </div>
         <div class="budget-input-wrap">
-          <input type="number" id="monthly-budget-input" min="0" step="1000" placeholder="月間予算（円）" />
-          <button type="button" class="btn-primary-sm" onclick="saveBudget()">予算保存</button>
+          <label for="monthly-budget-input">目標予算(円):</label>
+          <input type="number" id="monthly-budget-input" inputmode="numeric" min="0" step="1000" placeholder="例: 100000" onchange="saveBudget()">
         </div>
       </div>
       <div class="progress-track">
-        <div id="budget-bar" class="progress-fill" style="width: 0%;"></div>
+        <div class="progress-fill" id="budget-bar" style="width: 0%"></div>
       </div>
-    </section>
+    </div>
 
-    <!-- Quick Entry Form -->
-    <section id="sec-entry" class="entry-card">
-      <div class="entry-header">Quick Entry</div>
-      <form id="tx-form">
-        <div class="form-grid">
-          <input type="date" id="tx-date" onchange="onTxDateChange()" required />
-          <select id="type">
-            <option value="expense">支出</option>
-            <option value="income">収入</option>
-          </select>
-          <select id="method" onchange="toggleDueDateField()">
-            <option value="cash">現金・口座</option>
-            <option value="card">クレカ</option>
-          </select>
-          <select id="category"></select>
-          <input type="number" id="amount" min="1" placeholder="金額（円）" required />
-          <input type="number" id="split-days" min="1" max="365" value="1" title="日割り日数（1=当日計上）" placeholder="日数" />
-          <input type="text" id="memo" placeholder="メモ（例: 米 5kg / スーパー）" />
-          <button type="submit" class="btn-add">追加</button>
-        </div>
-        <div id="due-date-row" class="due-inline">
-          <span>💳 クレカ支払期日（自動計算）:</span>
-          <input type="date" id="due-date" />
-        </div>
+    <div class="entry-card" id="sec-entry">
+      <div class="entry-header">Quick Entry — 収支登録</div>
+      <form class="form-grid" id="tx-form">
+        <input type="date" id="tx-date" required title="利用日・支払日" onchange="onTxDateChange()">
+        <select id="type" title="収支区分">
+          <option value="expense">支出</option>
+          <option value="income">収入</option>
+        </select>
+        <select id="method" title="支払方法" onchange="toggleDueDateField()">
+          <option value="cash">現金・口座</option>
+          <option value="card">クレカ</option>
+        </select>
+        <select id="category" title="カテゴリ"></select>
+        <input type="number" id="amount" inputmode="numeric" placeholder="金額 (円)" min="1" required>
+        <input type="number" id="split-days" inputmode="numeric" placeholder="日数(1)" min="1" max="365" value="1" title="消耗品の日割り日数（1なら通常計上）">
+        <input type="text" id="memo" placeholder="メモ（例: 米5kg、ランチ）">
+        <button type="submit" class="btn-add">＋ 追加</button>
       </form>
-    </section>
 
-    <!-- Calendar & Donut Chart -->
-    <section id="sec-calendar" class="visual-grid">
-      <div id="calendar-panel" class="panel-card calendar-panel">
+      <div class="due-inline" id="due-date-row">
+        <span style="color:var(--card-badge);font-weight:700">💳 クレカ支払期日（自動計算）:</span>
+        <input type="date" id="due-date">
+        <span style="color:var(--muted);font-size:0.75rem">※締め日ルール変更は上部の「設定・同期」から変更できます</span>
+      </div>
+    </div>
+
+    <div class="visual-grid" id="sec-calendar">
+      <div class="panel-card calendar-panel" id="calendar-panel">
         <div class="section-title">
-          <span>📅 日割り消費カレンダー</span>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <button type="button" id="cal-zoom-btn" class="btn-pill" onclick="toggleCalendarExpand()">⤢ 拡大表示</button>
-            <button type="button" id="clear-day-filter" class="btn-pill" style="display:none;" onclick="selectDay(null)">選択解除</button>
+          <span>📅 収支カレンダー</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <button type="button" class="btn-pill" id="cal-zoom-btn" style="padding:4px 10px;font-size:0.74rem" onclick="toggleCalendarExpand()">⤢ 拡大表示</button>
+            <button type="button" class="btn-pill" id="clear-day-filter" style="display:none;padding:4px 10px;font-size:0.74rem" onclick="selectDay(null)">選択解除</button>
           </div>
         </div>
-        <div class="cal-scroll-hint">日付タップで明細表示・フォーム日付へ反映</div>
-        <div id="calendar-grid" class="cal-grid"></div>
+        <div class="cal-scroll-hint">※スマホでは上にスクロールするとカレンダーが自動で大きく広がります</div>
+        <div class="cal-grid" id="calendar-grid"></div>
       </div>
 
-      <div id="sec-chart" class="panel-card">
+      <div class="panel-card" id="sec-chart">
         <div class="section-title">
-          <span>🍩 カテゴリ別支出内訳</span>
+          <span>📊 当月 カテゴリ別割合</span>
         </div>
-        <div id="pie-chart-area" class="chart-wrap"></div>
+        <div class="chart-wrap" id="pie-chart-area"></div>
       </div>
-    </section>
+    </div>
 
-    <!-- Transaction List -->
-    <section id="sec-list">
-      <div class="list-header">
-        <h2 id="list-title" style="font-size:1rem;font-weight:800;">関連明細</h2>
-        <select id="filter-method" style="width:auto;" onchange="render()">
+    <div class="list-header" id="sec-list">
+      <div>
+        <strong id="list-title">当月の関連明細</strong>
+        <span style="color:var(--muted);font-size:0.76rem;margin-left:8px">※利用月・日割り期間・支払期日のいずれかが当月に該当する項目</span>
+      </div>
+      <div>
+        <select id="filter-method" onchange="render()" style="width:auto;padding:6px 12px;font-size:0.8rem">
           <option value="all">すべて表示</option>
           <option value="cash">現金・口座のみ</option>
           <option value="card">クレカのみ</option>
         </select>
       </div>
-      <div class="list-card">
-        <table>
-          <thead>
-            <tr>
-              <th>利用日</th>
-              <th>支払期日</th>
-              <th>区分・タグ</th>
-              <th>カテゴリ</th>
-              <th>メモ</th>
-              <th class="amount-col">金額</th>
-              <th>操作</th>
-            </tr>
-          </thead>
-          <tbody id="tx-list"></tbody>
-        </table>
-        <div id="empty-msg" class="empty" style="display:none;">該当する明細データがありません</div>
-      </div>
-    </section>
+    </div>
+
+    <div class="list-card">
+      <table>
+        <thead>
+          <tr>
+            <th>利用日</th>
+            <th>支払期日</th>
+            <th>区分</th>
+            <th>カテゴリ</th>
+            <th>メモ</th>
+            <th class="amount-col">金額</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="tx-list"></tbody>
+      </table>
+      <div class="empty" id="empty-msg">該当するデータがありません</div>
+    </div>
   </div>
 
-  <!-- Mobile Floating Controls & Bottom Sheet -->
-  <button type="button" id="mobile-today-btn" class="mobile-today-pill" onclick="jumpToToday()">今日へ戻る</button>
-  <button type="button" class="mobile-fab-add" onclick="openMobileQuickSheet()" aria-label="クイック入力">＋</button>
+  <!-- Mobile Floating Controls (TimeTree-style) -->
+  <button type="button" class="mobile-today-pill" id="mobile-today-btn" onclick="jumpToToday()">タップして今日に戻る</button>
+  <button type="button" class="mobile-fab-add" onclick="openMobileQuickSheet()" aria-label="収支を追加">＋</button>
 
   <nav class="mobile-bottom-nav" aria-label="モバイルナビゲーション">
-    <button type="button" class="nav-item active" onclick="mobileNavTo('sec-calendar', this)">
+    <button type="button" class="nav-item active" data-nav="sec-calendar" onclick="mobileNavTo('sec-calendar', this)">
       <span class="nav-icon">📅</span>
       <span class="nav-label">カレンダー</span>
     </button>
-    <button type="button" class="nav-item" onclick="mobileNavTo('sec-entry', this)">
-      <span class="nav-icon">✏️</span>
-      <span class="nav-label">入力</span>
-    </button>
-    <button type="button" class="nav-item" onclick="mobileNavTo('sec-chart', this)">
-      <span class="nav-icon">🍩</span>
-      <span class="nav-label">内訳</span>
-    </button>
-    <button type="button" class="nav-item" onclick="mobileNavTo('sec-list', this)">
+    <button type="button" class="nav-item" data-nav="sec-list" onclick="mobileNavTo('sec-list', this)">
       <span class="nav-icon">📋</span>
-      <span class="nav-label">明細</span>
+      <span class="nav-label">リスト</span>
     </button>
-    <button type="button" class="nav-item" onclick="mobileOpenSettings(this)">
+    <button type="button" class="nav-item" data-nav="sec-kpi" onclick="mobileNavTo('sec-kpi', this)">
+      <span class="nav-icon">💰</span>
+      <span class="nav-label">サマリー</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="sec-chart" onclick="mobileNavTo('sec-chart', this)">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">分析</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="tools" onclick="mobileOpenSettings(this)">
       <span class="nav-icon">⚙️</span>
-      <span class="nav-label">設定</span>
+      <span class="nav-label">その他</span>
     </button>
   </nav>
 
-  <div id="day-sheet-backdrop" class="mobile-sheet-backdrop" onclick="closeDaySheet()"></div>
-  <div id="day-detail-sheet" class="mobile-bottom-sheet">
+  <!-- Mobile Day Detail Bottom Sheet -->
+  <div class="mobile-sheet-backdrop" id="day-sheet-backdrop" onclick="closeDaySheet()"></div>
+  <div class="mobile-bottom-sheet" id="day-detail-sheet">
     <div class="sheet-handle"></div>
     <div class="sheet-header">
       <div>
-        <div id="sheet-date-title" class="sheet-title">2026-12-01</div>
-        <div id="sheet-date-summary" class="sheet-sub">支出 ¥0 / 収入 ¥0</div>
+        <div class="sheet-title" id="sheet-date-title">2026-12-10</div>
+        <div class="sheet-sub" id="sheet-date-summary">合計 ¥0</div>
       </div>
-      <div style="display:flex;gap:6px;">
-        <button type="button" class="btn-primary-sm" onclick="addFromDaySheet()">＋ この日に追加</button>
-        <button type="button" class="btn-pill" onclick="closeDaySheet()">閉じる</button>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" class="btn-primary-sm" onclick="addFromDaySheet()">＋ この日に登録</button>
+        <button type="button" class="btn-pill" style="padding:5px 10px" onclick="closeDaySheet()">✕</button>
       </div>
     </div>
-    <div id="sheet-tx-list"></div>
+    <div class="sheet-body" id="sheet-tx-list"></div>
   </div>
 
   <script src="app.js"></script>

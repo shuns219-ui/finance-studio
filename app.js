@@ -8,9 +8,9 @@ const SB_CONFIG_KEY = 'personal_budget_supabase_v4';
 
 // ここに自分の Project URL と Publishable key を入れておくと、新端末での入力を省略できます
 const DEFAULT_SB_CONFIG = {
-  url: 'https://mulmpmwitcfpcxgtfgxa.supabase.co',
-  key: 'sb_publishable_DENogSYt4f0jivlLR601gw_zjjggLk9',
-  roomKey: 'budget1'
+  url: '',
+  key: '',
+  roomKey: ''
 };
 
 const DEFAULT_CATEGORIES = [
@@ -1195,16 +1195,14 @@ function exportCSV() {
   if (transactions.length === 0) return alert('出力するデータがありません');
   const now = new Date();
   const stamp = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
-  const header = '利用日,支払期日,収支,支払方法,カテゴリ,総額,日割り日数,メモ
-';
+  const header = '利用日,支払期日,収支,支払方法,カテゴリ,総額,日割り日数,メモ\n';
   const rows = transactions.map(t => {
     const m = t.method || 'cash';
     const mLabel = m === 'card' ? 'クレカ' : '現金・口座';
     const due = m === 'card' ? (t.dueDate || calcCardDueDateByRule(t.date)) : '';
     return `${t.date},${due},${t.type === 'income' ? '収入' : '支出'},${mLabel},${t.category},${t.amount},${t.splitDays || 1},"${(t.memo || '').replace(/"/g, '""')}"`;
-  }).join('
-');
-  const blob = new Blob(['﻿' + header + rows], { type: 'text/csv;charset=utf-8;' });
+  }).join('\n');
+  const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
