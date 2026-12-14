@@ -4,818 +4,304 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FINANCE STUDIO</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-alt: #0b1220;
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --ok-bg: rgba(34, 197, 94, 0.14);
-      --ok-text: #bbf7d0;
-      --info-bg: rgba(59, 130, 246, 0.16);
-      --info-text: #bfdbfe;
-      --warn-bg: rgba(239, 68, 68, 0.18);
-      --warn-text: #fecaca;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 16px;
-    }
-
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    header h1 {
-      font-size: 1.35rem;
-      letter-spacing: 0.04em;
-    }
-
-    .month-nav {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    button {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-
-    button:hover { background: #334155; }
-    button.primary {
-      background: var(--accent);
-      color: #0f172a;
-      font-weight: 700;
-      border: none;
-    }
-    button.primary:hover { background: var(--accent-hover); }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-
-    .card h2 {
-      font-size: 1rem;
-      margin-bottom: 12px;
-      color: var(--muted);
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-    }
-
-    .kpi-item {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-    }
-
-    .kpi-label { font-size: 0.8rem; color: var(--muted); }
-    .kpi-value { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
-
-    /* スマート参謀バナー */
-    .advisor-banner {
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      border: 1px solid var(--border);
-    }
-    .advisor-ok { background: var(--ok-bg); color: var(--ok-text); }
-    .advisor-info { background: var(--info-bg); color: var(--info-text); }
-    .advisor-warn { background: var(--warn-bg); color: var(--warn-text); }
-
-    /* 予算プログレスバー */
-    .budget-bar-wrap {
-      margin-top: 8px;
-    }
-    .budget-bar-bg {
-      width: 100%;
-      height: 12px;
-      background: var(--surface-alt);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-    .budget-bar-fill {
-      height: 100%;
-      background: var(--accent);
-      width: 0%;
-      transition: width 0.3s ease, background 0.3s ease;
-    }
-    .budget-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-
-    /* Quick Entry フォーム */
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 10px;
-      align-items: end;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    label { font-size: 0.8rem; color: var(--muted); }
-    input, select {
-      background: var(--surface-alt);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.9rem;
-      width: 100%;
-    }
-
-    /* 明細リスト */
-    .tx-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 320px;
-      overflow-y: auto;
-    }
-
-    .tx-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.9rem;
-    }
-
-    .tx-left { display: flex; flex-direction: column; gap: 2px; }
-    .tx-meta { font-size: 0.78rem; color: var(--muted); }
-    .tx-right { display: flex; align-items: center; gap: 10px; font-weight: 700; }
-
-    /* 6桁ワンタイム引き継ぎコード・設定エリア */
-    .settings-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-    }
-
-    .pair-box {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .pair-join { display: flex; gap: 8px; }
-    .pair-join input { flex: 1; }
-    .pair-output {
-      font-size: 0.85rem;
-      line-height: 1.5;
-      word-break: break-all;
-      color: var(--accent);
-      background: var(--surface-alt);
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      display: none;
-    }
-    .pair-output.visible { display: block; }
-  </style>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="container">
-    <header>
-      <h1>FINANCE STUDIO</h1>
-      <div class="month-nav">
-        <button type="button" id="btn-prev-month">◀ 前月</button>
-        <strong id="current-month-label">2026-12</strong>
-        <button type="button" id="btn-next-month">次月 ▶</button>
+    <!-- App Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="brand">
+          <div class="brand-icon">FS</div>
+          <div>
+            <h1>FINANCE STUDIO</h1>
+            <div class="brand-sub">Personal Cashflow &amp; Daily Amortization</div>
+          </div>
+        </div>
+
+        <div class="month-nav">
+          <button type="button" onclick="changeMonth(-1)" aria-label="前月">◀</button>
+          <span id="current-month-label" class="month-label">2026年12月</span>
+          <button type="button" onclick="changeMonth(1)" aria-label="次月">▶</button>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn-pill" onclick="jumpToToday()">今日</button>
+        <button type="button" id="tools-toggle-btn" class="btn-pill" onclick="toggleToolsDrawer()">⚙️ 設定・固定費・同期</button>
+        <button type="button" id="theme-btn" class="btn-pill" onclick="toggleTheme()">🌙 ダーク</button>
       </div>
     </header>
 
-    <!-- KPI サマリー -->
-    <section class="card">
-      <h2>今月のサマリー</h2>
-      <div class="kpi-grid">
-        <div class="kpi-item">
-          <div class="kpi-label">今月発生ベース支出</div>
-          <div class="kpi-value" id="kpi-actual">¥0</div>
+    <!-- Collapsible Tools & Settings Drawer -->
+    <section id="tools-drawer" class="drawer-box">
+      <div class="drawer-tabs">
+        <button type="button" class="tab-btn active" onclick="switchToolTab('fixed', this)">🔁 固定費テンプレート</button>
+        <button type="button" class="tab-btn" onclick="switchToolTab('card', this)">💳 クレカ締め日・引落設定</button>
+        <button type="button" class="tab-btn" onclick="switchToolTab('cat', this)">🏷️ カテゴリ管理</button>
+        <button type="button" class="tab-btn" onclick="switchToolTab('sync', this)">☁️ Supabase同期・バックアップ</button>
+      </div>
+
+      <!-- Tab: Fixed Costs -->
+      <div id="tab-fixed" class="tab-pane active">
+        <form class="fixed-form" onsubmit="addFixedCost(event)">
+          <input type="text" id="fixed-name" placeholder="項目名（例: 家賃・サブスク）" required />
+          <select id="fixed-method">
+            <option value="cash">現金・口座</option>
+            <option value="card">クレカ</option>
+          </select>
+          <select id="fixed-category"></select>
+          <input type="number" id="fixed-amount" min="1" placeholder="金額（円）" required />
+          <input type="number" id="fixed-day" min="1" max="31" value="25" placeholder="計上日" />
+          <button type="submit" class="btn-primary-sm">追加</button>
+        </form>
+        <div style="margin-bottom: 10px;">
+          <button type="button" id="apply-fixed-btn" class="btn-primary-sm" onclick="applyFixedCostsToCurrentMonth()">当月に固定費を一括追加 (0件)</button>
         </div>
-        <div class="kpi-item">
-          <div class="kpi-label">月末着地予測</div>
-          <div class="kpi-value" id="kpi-projected">¥0</div>
-        </div>
-        <div class="kpi-item">
-          <div class="kpi-label">1日あたり利用目安（残り日数）</div>
-          <div class="kpi-value" id="kpi-daily-guide">¥0</div>
-        </div>
-        <div class="kpi-item">
-          <div class="kpi-label">翌月クレカ引落予定</div>
-          <div class="kpi-value" id="kpi-next-card">¥0</div>
+        <div id="fixed-list" class="fixed-list"></div>
+      </div>
+
+      <!-- Tab: Credit Card Rule -->
+      <div id="tab-card" class="tab-pane">
+        <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+          <div>
+            <label style="font-size:0.75rem;color:var(--muted);display:block;margin-bottom:4px;">締め日</label>
+            <select id="card-closing-day" onchange="saveCardRule()">
+              <option value="end">月末締め</option>
+              <option value="15">15日締め</option>
+              <option value="20">20日締め</option>
+              <option value="25">25日締め</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.75rem;color:var(--muted);display:block;margin-bottom:4px;">引落月</label>
+            <select id="card-pay-month-offset" onchange="saveCardRule()">
+              <option value="1">翌月払い</option>
+              <option value="2">翌々月払い</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.75rem;color:var(--muted);display:block;margin-bottom:4px;">引落日</label>
+            <select id="card-pay-day" onchange="saveCardRule()">
+              <option value="10">10日</option>
+              <option value="26">26日</option>
+              <option value="27">27日</option>
+              <option value="end">末日</option>
+            </select>
+          </div>
         </div>
       </div>
 
-      <!-- 予算アラート参謀バナー -->
-      <div id="advisor-banner" class="advisor-banner advisor-ok" role="status" style="margin-top: 12px;">
-        参謀アラート：データを読み込み中...
+      <!-- Tab: Categories -->
+      <div id="tab-cat" class="tab-pane">
+        <div style="display:flex;gap:8px;max-width:420px;align-items:center;">
+          <input type="text" id="new-cat-name" placeholder="新しいカテゴリ名" />
+          <input type="color" id="new-cat-color" value="#6366f1" style="width:46px;padding:2px;height:36px;" />
+          <button type="button" class="btn-primary-sm" onclick="addCategory()">追加</button>
+        </div>
+        <div id="cat-chips" class="cat-chips"></div>
       </div>
 
-      <!-- 予算バー -->
-      <div class="budget-bar-wrap">
-        <div class="budget-bar-bg">
-          <div id="budget-bar-fill" class="budget-bar-fill"></div>
+      <!-- Tab: Supabase Sync & Backup -->
+      <div id="tab-sync" class="tab-pane">
+        <div id="sb-sync-status" style="font-size:0.8rem;font-weight:700;color:var(--primary);margin-bottom:10px;"></div>
+        <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom:10px;">
+          <input type="text" id="sb-room" placeholder="同期ルームID（例: budget1）" />
+          <input type="text" id="sb-url" placeholder="Supabase Project URL" />
+          <input type="password" id="sb-key" placeholder="Supabase Publishable Key" />
         </div>
-        <div class="budget-meta">
-          <span id="budget-used-label">使用率: 0%</span>
-          <span id="budget-target-label">目標予算: ¥100,000</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-primary-sm" onclick="saveSupabaseConfigAndSync()">設定保存 &amp; 同期</button>
+          <button type="button" class="btn-pill" onclick="pullFromSupabase(true)">☁️ 最新を取得</button>
+          <button type="button" class="btn-pill" onclick="pushToSupabase(true)">⬆️ 今すぐ保存</button>
+          <button type="button" class="btn-pill" onclick="exportCSV()">📄 CSV出力</button>
+          <button type="button" class="btn-pill" onclick="exportJSON()">💾 JSONバックアップ</button>
+          <label class="btn-pill" style="cursor:pointer;">
+            📂 JSON復元
+            <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+          </label>
         </div>
       </div>
     </section>
 
-    <!-- Quick Entry -->
-    <section class="card">
-      <h2>Quick Entry（自動仕分け対応）</h2>
-      <form id="entry-form" class="form-grid">
-        <div class="field">
-          <label for="entry-date">日付</label>
-          <input type="date" id="entry-date" required />
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card kpi-expense">
+        <div class="kpi-top">
+          <span class="kpi-label">当月支払支出</span>
+          <span class="kpi-tag">キャッシュアウト</span>
         </div>
-        <div class="field">
-          <label for="entry-memo">メモ（例: 米 5kg / 電車 / スーパー）</label>
-          <input type="text" id="entry-memo" placeholder="内容を入力すると自動仕分け" required />
+        <div id="paid-month-expense" class="kpi-value expense-text">¥0</div>
+        <div id="paid-month-sub" class="kpi-sub">日割り消費: ¥0 / 収入: ¥0</div>
+      </div>
+
+      <div class="kpi-card highlight">
+        <div class="kpi-top">
+          <span id="dynamic-card-label" class="kpi-label">月末着地予測（利用ペース）</span>
+          <span id="dynamic-card-badge" class="kpi-tag">ペース予測</span>
         </div>
-        <div class="field">
-          <label for="entry-amount">金額（円）</label>
-          <input type="number" id="entry-amount" min="1" step="1" placeholder="3500" required />
+        <div id="dynamic-card-value" class="kpi-value warning-text">¥0</div>
+        <div id="dynamic-card-sub" class="kpi-sub">-</div>
+      </div>
+
+      <div class="kpi-card kpi-card-used">
+        <div class="kpi-top">
+          <span class="kpi-label">当月クレカ利用額</span>
+          <span class="kpi-tag">発生ベース</span>
         </div>
-        <div class="field">
-          <label for="entry-category">カテゴリ</label>
-          <select id="entry-category">
-            <option value="食費">食費</option>
-            <option value="交通費">交通費</option>
-            <option value="日用品">日用品</option>
-            <option value="固定費">固定費</option>
-            <option value="趣味・交際">趣味・交際</option>
-            <option value="その他">その他</option>
+        <div id="used-card-month" class="kpi-value card-accent">¥0</div>
+        <div class="kpi-sub">選択月内のカード決済合計</div>
+      </div>
+
+      <div class="kpi-card kpi-next-due">
+        <div class="kpi-top">
+          <span id="next-month-label" class="kpi-label">翌月 クレカ支払予定</span>
+          <span class="kpi-tag">引落予定</span>
+        </div>
+        <div id="next-month-card-due" class="kpi-value warning-text">¥0</div>
+        <div id="next-month-due-detail" class="kpi-sub">-</div>
+      </div>
+    </section>
+
+    <!-- Monthly Budget Progress -->
+    <section class="budget-panel">
+      <div class="budget-top">
+        <div class="budget-metrics">
+          <span id="budget-progress-label">支払実績 ¥0（目標予算 未設定）</span>
+          <span id="daily-allowance-badge" class="daily-allowance-pill" style="display:none;"></span>
+        </div>
+        <div class="budget-input-wrap">
+          <input type="number" id="monthly-budget-input" min="0" step="1000" placeholder="月間予算（円）" />
+          <button type="button" class="btn-primary-sm" onclick="saveBudget()">予算保存</button>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div id="budget-bar" class="progress-fill" style="width: 0%;"></div>
+      </div>
+    </section>
+
+    <!-- Quick Entry Form -->
+    <section id="sec-entry" class="entry-card">
+      <div class="entry-header">Quick Entry</div>
+      <form id="tx-form">
+        <div class="form-grid">
+          <input type="date" id="tx-date" onchange="onTxDateChange()" required />
+          <select id="type">
+            <option value="expense">支出</option>
+            <option value="income">収入</option>
           </select>
-        </div>
-        <div class="field">
-          <label for="entry-method">支払方法</label>
-          <select id="entry-method">
-            <option value="cash">現金・デビット</option>
-            <option value="card">クレジットカード（翌月引落）</option>
+          <select id="method" onchange="toggleDueDateField()">
+            <option value="cash">現金・口座</option>
+            <option value="card">クレカ</option>
           </select>
+          <select id="category"></select>
+          <input type="number" id="amount" min="1" placeholder="金額（円）" required />
+          <input type="number" id="split-days" min="1" max="365" value="1" title="日割り日数（1=当日計上）" placeholder="日数" />
+          <input type="text" id="memo" placeholder="メモ（例: 米 5kg / スーパー）" />
+          <button type="submit" class="btn-add">追加</button>
         </div>
-        <div class="field">
-          <label for="entry-proration">日割り日数（1=当日計上）</label>
-          <input type="number" id="entry-proration" min="1" max="365" value="1" />
-        </div>
-        <div class="field">
-          <button type="submit" class="primary">追加</button>
+        <div id="due-date-row" class="due-inline">
+          <span>💳 クレカ支払期日（自動計算）:</span>
+          <input type="date" id="due-date" />
         </div>
       </form>
     </section>
 
-    <!-- 明細一覧 -->
-    <section class="card">
-      <h2>登録明細（選択月）</h2>
-      <div id="tx-list" class="tx-list"></div>
+    <!-- Calendar & Donut Chart -->
+    <section id="sec-calendar" class="visual-grid">
+      <div id="calendar-panel" class="panel-card calendar-panel">
+        <div class="section-title">
+          <span>📅 日割り消費カレンダー</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" id="cal-zoom-btn" class="btn-pill" onclick="toggleCalendarExpand()">⤢ 拡大表示</button>
+            <button type="button" id="clear-day-filter" class="btn-pill" style="display:none;" onclick="selectDay(null)">選択解除</button>
+          </div>
+        </div>
+        <div class="cal-scroll-hint">日付タップで明細表示・フォーム日付へ反映</div>
+        <div id="calendar-grid" class="cal-grid"></div>
+      </div>
+
+      <div id="sec-chart" class="panel-card">
+        <div class="section-title">
+          <span>🍩 カテゴリ別支出内訳</span>
+        </div>
+        <div id="pie-chart-area" class="chart-wrap"></div>
+      </div>
     </section>
 
-    <!-- 設定・6桁ワンタイム引き継ぎコード -->
-    <section class="card">
-      <h2>設定・端末引き継ぎ（6桁ワンタイムコード）</h2>
-      <div class="settings-grid">
-        <div class="pair-box">
-          <label for="setting-budget">月間目標予算（円）</label>
-          <div class="pair-join">
-            <input type="number" id="setting-budget" min="0" step="1000" value="100000" />
-            <button type="button" id="btn-save-budget">予算保存</button>
-          </div>
-          <label for="setting-room-key" style="margin-top: 6px;">現在の Room Key</label>
-          <input type="text" id="setting-room-key" readonly />
-        </div>
-
-        <div class="pair-box">
-          <label>別端末との同期（5分間有効）</label>
-          <button type="button" id="btn-gen-pair">6桁コード＆引き継ぎURLを発行</button>
-          <div id="pair-output" class="pair-output"></div>
-          <div class="pair-join">
-            <input type="text" id="pair-input" placeholder="6桁コード または 引き継ぎURL" />
-            <button type="button" id="btn-apply-pair">反映</button>
-          </div>
-        </div>
+    <!-- Transaction List -->
+    <section id="sec-list">
+      <div class="list-header">
+        <h2 id="list-title" style="font-size:1rem;font-weight:800;">関連明細</h2>
+        <select id="filter-method" style="width:auto;" onchange="render()">
+          <option value="all">すべて表示</option>
+          <option value="cash">現金・口座のみ</option>
+          <option value="card">クレカのみ</option>
+        </select>
+      </div>
+      <div class="list-card">
+        <table>
+          <thead>
+            <tr>
+              <th>利用日</th>
+              <th>支払期日</th>
+              <th>区分・タグ</th>
+              <th>カテゴリ</th>
+              <th>メモ</th>
+              <th class="amount-col">金額</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="tx-list"></tbody>
+        </table>
+        <div id="empty-msg" class="empty" style="display:none;">該当する明細データがありません</div>
       </div>
     </section>
   </div>
 
-  <script>
-    // =========================================================
-    // 1. 状態管理 & ローカルストレージ保存
-    // =========================================================
-    const STORAGE_KEY = 'finance_studio_v2_state';
-    const PAIR_TTL_MS = 5 * 60 * 1000;
+  <!-- Mobile Floating Controls & Bottom Sheet -->
+  <button type="button" id="mobile-today-btn" class="mobile-today-pill" onclick="jumpToToday()">今日へ戻る</button>
+  <button type="button" class="mobile-fab-add" onclick="openMobileQuickSheet()" aria-label="クイック入力">＋</button>
 
-    function generateDefaultRoomKey() {
-      return 'room_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-    }
+  <nav class="mobile-bottom-nav" aria-label="モバイルナビゲーション">
+    <button type="button" class="nav-item active" onclick="mobileNavTo('sec-calendar', this)">
+      <span class="nav-icon">📅</span>
+      <span class="nav-label">カレンダー</span>
+    </button>
+    <button type="button" class="nav-item" onclick="mobileNavTo('sec-entry', this)">
+      <span class="nav-icon">✏️</span>
+      <span class="nav-label">入力</span>
+    </button>
+    <button type="button" class="nav-item" onclick="mobileNavTo('sec-chart', this)">
+      <span class="nav-icon">🍩</span>
+      <span class="nav-label">内訳</span>
+    </button>
+    <button type="button" class="nav-item" onclick="mobileNavTo('sec-list', this)">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">明細</span>
+    </button>
+    <button type="button" class="nav-item" onclick="mobileOpenSettings(this)">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-label">設定</span>
+    </button>
+  </nav>
 
-    let state = loadState();
-    let selectedMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
-    let manualCategoryTouched = false;
-    let manualProrationTouched = false;
-    let lastGeneratedBundle = null;
+  <div id="day-sheet-backdrop" class="mobile-sheet-backdrop" onclick="closeDaySheet()"></div>
+  <div id="day-detail-sheet" class="mobile-bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div>
+        <div id="sheet-date-title" class="sheet-title">2026-12-01</div>
+        <div id="sheet-date-summary" class="sheet-sub">支出 ¥0 / 収入 ¥0</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn-primary-sm" onclick="addFromDaySheet()">＋ この日に追加</button>
+        <button type="button" class="btn-pill" onclick="closeDaySheet()">閉じる</button>
+      </div>
+    </div>
+    <div id="sheet-tx-list"></div>
+  </div>
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return {
-            roomKey: parsed.roomKey || generateDefaultRoomKey(),
-            monthlyBudget: Number(parsed.monthlyBudget) || 100000,
-            entries: Array.isArray(parsed.entries) ? parsed.entries : []
-          };
-        }
-      } catch (_) {}
-      return {
-        roomKey: generateDefaultRoomKey(),
-        monthlyBudget: 100000,
-        entries: []
-      };
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    // =========================================================
-    // 2. 6桁ワンタイム引き継ぎコード（DBテーブル不要・5分有効）
-    // =========================================================
-    function toBase36Padded(num, len) {
-      return Math.max(0, Math.floor(num)).toString(36).toUpperCase().padStart(len, '0').slice(-len);
-    }
-
-    function generatePairingCode(roomKey) {
-      if (!roomKey) return null;
-      const expiresAt = Date.now() + PAIR_TTL_MS;
-      const expPart = toBase36Padded(Math.floor(expiresAt / 1000), 3);
-      const payload = JSON.stringify({ r: roomKey, e: expiresAt });
-      const encoded = btoa(unescape(encodeURIComponent(payload)))
-        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const checkPart = toBase36Padded(
-        encoded.split('').reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) % 46656, 7),
-        3
-      );
-      const code = `${expPart}${checkPart}`;
-      const pairUrl = new URL(window.location.href);
-      pairUrl.searchParams.set('pair', `${code}.${encoded}`);
-      return { code, roomKey, expiresAt, pairUrl: pairUrl.toString() };
-    }
-
-    function resolvePairingInput(rawInput, bundle) {
-      const trimmed = (rawInput || '').trim();
-      if (!trimmed) return { ok: false, reason: 'コードまたはURLを入力してください' };
-
-      let token = trimmed;
-      try {
-        if (trimmed.startsWith('http')) {
-          const u = new URL(trimmed);
-          token = u.searchParams.get('pair') || '';
-        }
-      } catch (_) {}
-
-      if (token.includes('.')) {
-        const [, encoded] = token.split('.');
-        try {
-          const b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
-          const jsonStr = decodeURIComponent(escape(atob(b64)));
-          const data = JSON.parse(jsonStr);
-          if (!data.r || !data.e) return { ok: false, reason: 'コード形式が不正です' };
-          if (Date.now() > data.e) return { ok: false, reason: '有効期限（5分）が切れています' };
-          return { ok: true, roomKey: data.r, expiresAt: data.e };
-        } catch (_) {
-          return { ok: false, reason: 'コードを読み取れませんでした' };
-        }
-      }
-
-      const cleanCode = trimmed.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-      if (bundle && bundle.code === cleanCode && Date.now() <= bundle.expiresAt) {
-        return { ok: true, roomKey: bundle.roomKey, expiresAt: bundle.expiresAt };
-      }
-
-      return {
-        ok: false,
-        reason: '別端末では発行された引き継ぎURL（?pair=...）を貼り付けてください'
-      };
-    }
-
-    function applyPairFromUrlIfPresent() {
-      const params = new URLSearchParams(window.location.search);
-      const pairParam = params.get('pair');
-      if (!pairParam) return;
-      const res = resolvePairingInput(pairParam, null);
-      if (res.ok) {
-        state.roomKey = res.roomKey;
-        saveState();
-        params.delete('pair');
-        const cleanUrl = `${window.location.pathname}${params.toString() ? '?' + params.toString() : ''}${window.location.hash}`;
-        window.history.replaceState({}, '', cleanUrl);
-        alert(`引き継ぎ完了: Room Key (${res.roomKey}) を反映しました`);
-      } else {
-        alert(`引き継ぎエラー: ${res.reason}`);
-      }
-    }
-
-    // =========================================================
-    // 3. 自動仕分け（キーワード辞書）＆ 予算アラート参謀
-    // =========================================================
-    const AUTO_SORT_RULES = [
-      { keywords: ['米', 'お米', '精米'], category: '食費', prorationDays: 30 },
-      { keywords: ['スーパー', 'コンビニ', '弁当', 'ランチ', '外食', 'カフェ', 'コーヒー'], category: '食費', prorationDays: 1 },
-      { keywords: ['電車', 'バス', 'suica', 'pasmo', '交通', 'タクシー', 'ガソリン'], category: '交通費', prorationDays: 1 },
-      { keywords: ['家賃', '管理費', '電気', 'ガス', '水道', '通信', 'wifi', 'サブスク', 'netflix', 'spotify'], category: '固定費', prorationDays: 1 },
-      { keywords: ['洗剤', 'ティッシュ', 'トイレットペーパー', 'シャンプー', '日用品', 'ドラッグ'], category: '日用品', prorationDays: 1 }
-    ];
-
-    function detectAutoCategory(memoText) {
-      const lower = (memoText || '').toLowerCase().trim();
-      if (!lower) return null;
-      for (const rule of AUTO_SORT_RULES) {
-        if (rule.keywords.some((kw) => lower.includes(kw.toLowerCase()))) {
-          return { category: rule.category, prorationDays: rule.prorationDays };
-        }
-      }
-      return null;
-    }
-
-    function buildAdvisorAlert({
-      projectedSpend = 0,
-      monthlyBudget = 0,
-      daysRemaining = 1,
-      prevMonthSameDayCategorySpend = {},
-      currentMonthCategorySpend = {},
-      nextMonthCardDue = 0
-    }) {
-      const fmt = (n) => `¥${Math.round(n).toLocaleString('ja-JP')}`;
-      const safeDays = Math.max(1, daysRemaining);
-
-      if (monthlyBudget > 0 && projectedSpend > monthlyBudget) {
-        const over = projectedSpend - monthlyBudget;
-        const dailyCut = over / safeDays;
-        return {
-          level: 'warn',
-          text: `参謀アラート：このペースだと月末に ${fmt(over)} オーバー見込み（残り${safeDays}日・1日あたり ${fmt(dailyCut)} 抑えると達成）`
-        };
-      }
-
-      for (const [cat, curVal] of Object.entries(currentMonthCategorySpend)) {
-        const prevVal = prevMonthSameDayCategorySpend[cat] || 0;
-        if (prevVal >= 1000 && curVal >= prevVal * 1.3) {
-          const pct = Math.round(((curVal - prevVal) / prevVal) * 100);
-          return {
-            level: 'info',
-            text: `参謀アラート：今月は「${cat}」が前月同日比 +${pct}% ペース（現在 ${fmt(curVal)}）`
-          };
-        }
-      }
-
-      if (monthlyBudget > 0 && nextMonthCardDue >= monthlyBudget * 0.5) {
-        return {
-          level: 'info',
-          text: `参謀アラート：翌月クレカ引き落とし予定が ${fmt(nextMonthCardDue)}（月予算の ${Math.round((nextMonthCardDue / monthlyBudget) * 100)}%）`
-        };
-      }
-
-      if (monthlyBudget > 0) {
-        const margin = Math.max(0, monthlyBudget - projectedSpend);
-        return {
-          level: 'ok',
-          text: `参謀アラート：予算ペース順調（月末着地予測 ${fmt(projectedSpend)} / 余裕 ${fmt(margin)}）`
-        };
-      }
-
-      return { level: 'ok', text: '参謀アラート：目標予算を設定すると着地予測を自動計算します' };
-    }
-
-    // =========================================================
-    // 4. 日割り展開・月次集計ロジック
-    // =========================================================
-    function addDays(dateStr, offsetDays) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(Date.UTC(y, m - 1, d + offsetDays));
-      return dt.toISOString().slice(0, 10);
-    }
-
-    function getDaysInMonth(ym) {
-      const [y, m] = ym.split('-').map(Number);
-      return new Date(y, m, 0).getDate();
-    }
-
-    function getPrevMonth(ym) {
-      const [y, m] = ym.split('-').map(Number);
-      const dt = new Date(Date.UTC(y, m - 2, 1));
-      return dt.toISOString().slice(0, 7);
-    }
-
-    function computeMonthMetrics(ym) {
-      const totalDays = getDaysInMonth(ym);
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const currentYm = todayStr.slice(0, 7);
-      const elapsedDays = ym === currentYm
-        ? Math.min(totalDays, Math.max(1, Number(todayStr.slice(8, 10))))
-        : (ym < currentYm ? totalDays : 1);
-      const daysRemaining = ym === currentYm ? Math.max(1, totalDays - elapsedDays + 1) : totalDays;
-
-      let actualSpend = 0;
-      let nextMonthCardDue = 0;
-      const categorySpend = {};
-
-      for (const item of state.entries) {
-        const days = Math.max(1, Number(item.prorationDays) || 1);
-        const dailyAmt = Number(item.amount) / days;
-
-        for (let i = 0; i < days; i++) {
-          const dStr = addDays(item.date, i);
-          if (dStr.startsWith(ym)) {
-            actualSpend += dailyAmt;
-            categorySpend[item.category] = (categorySpend[item.category] || 0) + dailyAmt;
-          }
-        }
-
-        if (item.method === 'card' && item.date.startsWith(ym)) {
-          nextMonthCardDue += Number(item.amount);
-        }
-      }
-
-      const projectedSpend = ym === currentYm
-        ? (actualSpend / elapsedDays) * totalDays
-        : actualSpend;
-
-      // 前月同日時点のカテゴリ支出
-      const prevYm = getPrevMonth(ym);
-      const prevCutoffDay = Math.min(getDaysInMonth(prevYm), elapsedDays);
-      const prevMonthSameDayCategorySpend = {};
-      for (const item of state.entries) {
-        const days = Math.max(1, Number(item.prorationDays) || 1);
-        const dailyAmt = Number(item.amount) / days;
-        for (let i = 0; i < days; i++) {
-          const dStr = addDays(item.date, i);
-          if (dStr.startsWith(prevYm)) {
-            const dayNum = Number(dStr.slice(8, 10));
-            if (dayNum <= prevCutoffDay) {
-              prevMonthSameDayCategorySpend[item.category] =
-                (prevMonthSameDayCategorySpend[item.category] || 0) + dailyAmt;
-            }
-          }
-        }
-      }
-
-      return {
-        actualSpend,
-        projectedSpend,
-        daysRemaining,
-        nextMonthCardDue,
-        categorySpend,
-        prevMonthSameDayCategorySpend
-      };
-    }
-
-    // =========================================================
-    // 5. UI 描画 & イベントバインド
-    // =========================================================
-    function formatYen(n) {
-      return `¥${Math.round(n).toLocaleString('ja-JP')}`;
-    }
-
-    function render() {
-      document.getElementById('current-month-label').textContent = selectedMonth;
-      document.getElementById('setting-budget').value = state.monthlyBudget;
-      document.getElementById('setting-room-key').value = state.roomKey;
-
-      const m = computeMonthMetrics(selectedMonth);
-      const remainingBudget = Math.max(0, state.monthlyBudget - m.actualSpend);
-      const dailyGuide = remainingBudget / m.daysRemaining;
-
-      document.getElementById('kpi-actual').textContent = formatYen(m.actualSpend);
-      document.getElementById('kpi-projected').textContent = formatYen(m.projectedSpend);
-      document.getElementById('kpi-daily-guide').textContent = `${formatYen(dailyGuide)} /日`;
-      document.getElementById('kpi-next-card').textContent = formatYen(m.nextMonthCardDue);
-
-      // 参謀アラート更新
-      const alertInfo = buildAdvisorAlert({
-        projectedSpend: m.projectedSpend,
-        monthlyBudget: state.monthlyBudget,
-        daysRemaining: m.daysRemaining,
-        prevMonthSameDayCategorySpend: m.prevMonthSameDayCategorySpend,
-        currentMonthCategorySpend: m.categorySpend,
-        nextMonthCardDue: m.nextMonthCardDue
-      });
-      const banner = document.getElementById('advisor-banner');
-      banner.textContent = alertInfo.text;
-      banner.className = `advisor-banner advisor-${alertInfo.level}`;
-
-      // 予算バー更新
-      const pct = state.monthlyBudget > 0 ? Math.min(100, (m.actualSpend / state.monthlyBudget) * 100) : 0;
-      const barFill = document.getElementById('budget-bar-fill');
-      barFill.style.width = `${pct.toFixed(1)}%`;
-      barFill.style.background = m.actualSpend > state.monthlyBudget ? '#ef4444' : '#38bdf8';
-      document.getElementById('budget-used-label').textContent = `使用率: ${pct.toFixed(1)}%`;
-      document.getElementById('budget-target-label').textContent = `目標予算: ${formatYen(state.monthlyBudget)}`;
-
-      // 明細リスト描画
-      const listEl = document.getElementById('tx-list');
-      listEl.innerHTML = '';
-      const filtered = state.entries
-        .filter((e) => e.date.startsWith(selectedMonth))
-        .sort((a, b) => b.date.localeCompare(a.date));
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = '<div style="color: var(--muted); font-size: 0.88rem;">この月の登録明細はありません</div>';
-        return;
-      }
-
-      for (const item of filtered) {
-        const row = document.createElement('div');
-        row.className = 'tx-item';
-        const prorationTag = item.prorationDays > 1 ? ` ・ ${item.prorationDays}日割` : '';
-        const methodTag = item.method === 'card' ? 'クレカ' : '現金';
-        row.innerHTML = `
-          <div class="tx-left">
-            <strong>${escapeHtml(item.memo)}</strong>
-            <span class="tx-meta">${item.date} ・ ${escapeHtml(item.category)} ・ ${methodTag}${prorationTag}</span>
-          </div>
-          <div class="tx-right">
-            <span>${formatYen(item.amount)}</span>
-            <button type="button" data-del-id="${item.id}">削除</button>
-          </div>
-        `;
-        listEl.appendChild(row);
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    // 初期化 & イベント登録
-    applyPairFromUrlIfPresent();
-    document.getElementById('entry-date').value = new Date().toISOString().slice(0, 10);
-
-    document.getElementById('entry-category').addEventListener('change', () => {
-      manualCategoryTouched = true;
-    });
-    document.getElementById('entry-proration').addEventListener('change', () => {
-      manualProrationTouched = true;
-    });
-
-    // メモ入力時のリアルタイム自動仕分け
-    document.getElementById('entry-memo').addEventListener('input', (e) => {
-      const detected = detectAutoCategory(e.target.value);
-      if (!detected) return;
-      if (!manualCategoryTouched) {
-        document.getElementById('entry-category').value = detected.category;
-      }
-      if (!manualProrationTouched) {
-        document.getElementById('entry-proration').value = detected.prorationDays;
-      }
-    });
-
-    document.getElementById('entry-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const date = document.getElementById('entry-date').value;
-      const memo = document.getElementById('entry-memo').value.trim();
-      const amount = Number(document.getElementById('entry-amount').value);
-      const category = document.getElementById('entry-category').value;
-      const method = document.getElementById('entry-method').value;
-      const prorationDays = Math.max(1, Number(document.getElementById('entry-proration').value) || 1);
-
-      if (!date || !memo || amount <= 0) return;
-
-      state.entries.push({
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        date,
-        memo,
-        amount,
-        category,
-        method,
-        prorationDays
-      });
-      saveState();
-
-      document.getElementById('entry-memo').value = '';
-      document.getElementById('entry-amount').value = '';
-      document.getElementById('entry-proration').value = '1';
-      manualCategoryTouched = false;
-      manualProrationTouched = false;
-      selectedMonth = date.slice(0, 7);
-      render();
-    });
-
-    document.getElementById('tx-list').addEventListener('click', (e) => {
-      const delId = e.target.getAttribute('data-del-id');
-      if (!delId) return;
-      state.entries = state.entries.filter((item) => item.id !== delId);
-      saveState();
-      render();
-    });
-
-    document.getElementById('btn-prev-month').addEventListener('click', () => {
-      selectedMonth = getPrevMonth(selectedMonth);
-      render();
-    });
-
-    document.getElementById('btn-next-month').addEventListener('click', () => {
-      const [y, m] = selectedMonth.split('-').map(Number);
-      const dt = new Date(Date.UTC(y, m, 1));
-      selectedMonth = dt.toISOString().slice(0, 7);
-      render();
-    });
-
-    document.getElementById('btn-save-budget').addEventListener('click', () => {
-      const val = Number(document.getElementById('setting-budget').value);
-      if (val >= 0) {
-        state.monthlyBudget = val;
-        saveState();
-        render();
-      }
-    });
-
-    document.getElementById('btn-gen-pair').addEventListener('click', () => {
-      const bundle = generatePairingCode(state.roomKey);
-      if (!bundle) return;
-      lastGeneratedBundle = bundle;
-      const out = document.getElementById('pair-output');
-      const expTime = new Date(bundle.expiresAt).toLocaleTimeString('ja-JP');
-      out.innerHTML = `
-        <div><strong>6桁コード:</strong> ${bundle.code}（${expTime} まで有効）</div>
-        <div style="margin-top:4px;"><strong>引き継ぎURL:</strong> <a href="${bundle.pairUrl}" style="color:#38bdf8;">${bundle.pairUrl}</a></div>
-      `;
-      out.classList.add('visible');
-    });
-
-    document.getElementById('btn-apply-pair').addEventListener('click', () => {
-      const inputVal = document.getElementById('pair-input').value;
-      const res = resolvePairingInput(inputVal, lastGeneratedBundle);
-      if (!res.ok) {
-        alert(res.reason);
-        return;
-      }
-      state.roomKey = res.roomKey;
-      saveState();
-      document.getElementById('pair-input').value = '';
-      render();
-      alert(`Room Key (${res.roomKey}) を反映しました`);
-    });
-
-    render();
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
