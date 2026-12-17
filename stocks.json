@@ -1,0 +1,1402 @@
+{
+  "1301": {
+    "name": "極洋 (1301)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.9,
+    "price": 4100
+  },
+  "1605": {
+    "name": "INPEX (1605)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.2,
+    "price": 2050
+  },
+  "1662": {
+    "name": "石油資源開発 (1662)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.5,
+    "price": 1100
+  },
+  "1801": {
+    "name": "大成建設 (1801)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.3,
+    "price": 6200
+  },
+  "1802": {
+    "name": "大林組 (1802)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.7,
+    "price": 2000
+  },
+  "1803": {
+    "name": "清水建設 (1803)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.4,
+    "price": 1150
+  },
+  "1812": {
+    "name": "鹿島建設 (1812)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.2,
+    "price": 2800
+  },
+  "1925": {
+    "name": "大和ハウス工業 (1925)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.4,
+    "price": 4600
+  },
+  "1928": {
+    "name": "積水ハウス (1928)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.8,
+    "price": 3550
+  },
+  "1942": {
+    "name": "関電工 (1942)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.8,
+    "price": 2300
+  },
+  "1944": {
+    "name": "きんでん (1944)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.6,
+    "price": 3100
+  },
+  "2269": {
+    "name": "明治HD (2269)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.1,
+    "price": 3200
+  },
+  "2502": {
+    "name": "アサヒグループHD (2502)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.9,
+    "price": 1750
+  },
+  "2503": {
+    "name": "キリンHD (2503)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.5,
+    "price": 2050
+  },
+  "2587": {
+    "name": "サントリー食品インターナショナル (2587)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.2,
+    "price": 5000
+  },
+  "2702": {
+    "name": "日本マクドナルドHD (2702)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 0.7,
+    "price": 6100
+  },
+  "2801": {
+    "name": "キッコーマン (2801)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.3,
+    "price": 1700
+  },
+  "2802": {
+    "name": "味の素 (2802)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.3,
+    "price": 6100
+  },
+  "2897": {
+    "name": "日清食品HD (2897)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.8,
+    "price": 3900
+  },
+  "2914": {
+    "name": "JT [日本たばこ産業] (2914)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.6,
+    "price": 4200
+  },
+  "3401": {
+    "name": "帝人 (3401)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.8,
+    "price": 1300
+  },
+  "3402": {
+    "name": "東レ (3402)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.1,
+    "price": 900
+  },
+  "3407": {
+    "name": "旭化成 (3407)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.4,
+    "price": 1050
+  },
+  "3861": {
+    "name": "王子HD (3861)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.0,
+    "price": 600
+  },
+  "4005": {
+    "name": "住友化学 (4005)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.5,
+    "price": 350
+  },
+  "4021": {
+    "name": "日産化学 (4021)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.1,
+    "price": 5200
+  },
+  "4063": {
+    "name": "信越化学工業 (4063)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.0,
+    "price": 5400
+  },
+  "4183": {
+    "name": "三井化学 (4183)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.2,
+    "price": 3500
+  },
+  "4188": {
+    "name": "三菱ケミカルG (4188)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.0,
+    "price": 800
+  },
+  "4204": {
+    "name": "積水化学工業 (4204)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.3,
+    "price": 2300
+  },
+  "4452": {
+    "name": "花王 (4452)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.5,
+    "price": 6200
+  },
+  "4901": {
+    "name": "富士フイルムHD (4901)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.8,
+    "price": 3400
+  },
+  "4911": {
+    "name": "資生堂 (4911)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.1,
+    "price": 2800
+  },
+  "4502": {
+    "name": "武田薬品工業 (4502)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.6,
+    "price": 4250
+  },
+  "4503": {
+    "name": "アステラス製薬 (4503)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.5,
+    "price": 1600
+  },
+  "4507": {
+    "name": "塩野義製薬 (4507)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.6,
+    "price": 2150
+  },
+  "4519": {
+    "name": "中外製薬 (4519)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.2,
+    "price": 6800
+  },
+  "4523": {
+    "name": "エーザイ (4523)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.6,
+    "price": 4400
+  },
+  "4568": {
+    "name": "第一三共 (4568)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.3,
+    "price": 4500
+  },
+  "4578": {
+    "name": "大塚HD (4578)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.2,
+    "price": 8200
+  },
+  "2413": {
+    "name": "エムスリー (2413)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.1,
+    "price": 1700
+  },
+  "3659": {
+    "name": "ネクソン (3659)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 0.9,
+    "price": 2200
+  },
+  "4307": {
+    "name": "野村総合研究所 [NRI] (4307)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.2,
+    "price": 4700
+  },
+  "4385": {
+    "name": "メルカリ (4385)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 0.0,
+    "price": 1900
+  },
+  "4661": {
+    "name": "オリエンタルランド (4661)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 0.4,
+    "price": 3500
+  },
+  "4689": {
+    "name": "LINEヤフー (4689)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.3,
+    "price": 420
+  },
+  "4751": {
+    "name": "サイバーエージェント (4751)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.5,
+    "price": 1050
+  },
+  "4755": {
+    "name": "楽天グループ (4755)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 0.0,
+    "price": 920
+  },
+  "6098": {
+    "name": "リクルートHD (6098)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 0.3,
+    "price": 9500
+  },
+  "6701": {
+    "name": "NEC [日本電気] (6701)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.0,
+    "price": 13500
+  },
+  "6702": {
+    "name": "富士通 (6702)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.0,
+    "price": 2800
+  },
+  "7832": {
+    "name": "バンダイナムコHD (7832)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 0.8,
+    "price": 3400
+  },
+  "7974": {
+    "name": "任天堂 (7974)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.3,
+    "price": 8600
+  },
+  "9697": {
+    "name": "カプコン (9697)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.0,
+    "price": 3500
+  },
+  "9735": {
+    "name": "セコム (9735)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.8,
+    "price": 5200
+  },
+  "9766": {
+    "name": "コナミグループ (9766)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 0.9,
+    "price": 14500
+  },
+  "5019": {
+    "name": "出光興産 (5019)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.5,
+    "price": 1030
+  },
+  "5020": {
+    "name": "ENEOS HD (5020)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.6,
+    "price": 750
+  },
+  "5108": {
+    "name": "ブリヂストン (5108)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.8,
+    "price": 5500
+  },
+  "5201": {
+    "name": "AGC (5201)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.5,
+    "price": 4650
+  },
+  "5401": {
+    "name": "日本製鉄 (5401)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 5.0,
+    "price": 3200
+  },
+  "5411": {
+    "name": "JFE HD (5411)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 5.4,
+    "price": 1850
+  },
+  "5713": {
+    "name": "住友金属鉱山 (5713)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.7,
+    "price": 3800
+  },
+  "5802": {
+    "name": "住友電気工業 (5802)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.7,
+    "price": 2700
+  },
+  "5803": {
+    "name": "フジクラ (5803)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.1,
+    "price": 6200
+  },
+  "6146": {
+    "name": "ディスコ (6146)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 0.9,
+    "price": 42000
+  },
+  "6273": {
+    "name": "SMC (6273)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.5,
+    "price": 63000
+  },
+  "6301": {
+    "name": "小松製作所 [コマツ] (6301)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.0,
+    "price": 4200
+  },
+  "6326": {
+    "name": "クボタ (6326)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.5,
+    "price": 1950
+  },
+  "6367": {
+    "name": "ダイキン工業 (6367)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.5,
+    "price": 18500
+  },
+  "6501": {
+    "name": "日立製作所 (6501)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.1,
+    "price": 3800
+  },
+  "6503": {
+    "name": "三菱電機 (6503)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.0,
+    "price": 2500
+  },
+  "6594": {
+    "name": "ニデック (6594)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.4,
+    "price": 2850
+  },
+  "6723": {
+    "name": "ルネサスエレクトロニクス (6723)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.3,
+    "price": 2100
+  },
+  "6752": {
+    "name": "パナソニック HD (6752)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.6,
+    "price": 1500
+  },
+  "6758": {
+    "name": "ソニーグループ (6758)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 0.7,
+    "price": 3100
+  },
+  "6762": {
+    "name": "TDK (6762)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.4,
+    "price": 1950
+  },
+  "6857": {
+    "name": "アドバンテスト (6857)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 0.4,
+    "price": 8800
+  },
+  "6861": {
+    "name": "キーエンス (6861)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 0.5,
+    "price": 65000
+  },
+  "6902": {
+    "name": "デンソー (6902)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.9,
+    "price": 2150
+  },
+  "6920": {
+    "name": "レーザーテック (6920)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.4,
+    "price": 16500
+  },
+  "6954": {
+    "name": "ファナック (6954)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.2,
+    "price": 4100
+  },
+  "6971": {
+    "name": "京セラ (6971)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.2,
+    "price": 1550
+  },
+  "6981": {
+    "name": "村田製作所 (6981)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.2,
+    "price": 2550
+  },
+  "7011": {
+    "name": "三菱重工業 (7011)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.0,
+    "price": 2300
+  },
+  "7012": {
+    "name": "川崎重工業 (7012)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.1,
+    "price": 6600
+  },
+  "7013": {
+    "name": "IHI (7013)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.2,
+    "price": 8800
+  },
+  "7733": {
+    "name": "オリンパス (7733)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.1,
+    "price": 2400
+  },
+  "7741": {
+    "name": "HOYA (7741)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 0.6,
+    "price": 20000
+  },
+  "7751": {
+    "name": "キヤノン (7751)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.1,
+    "price": 5000
+  },
+  "8035": {
+    "name": "東京エレクトロン (8035)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.2,
+    "price": 25000
+  },
+  "7201": {
+    "name": "日産自動車 (7201)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.2,
+    "price": 430
+  },
+  "7202": {
+    "name": "いすゞ自動車 (7202)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.4,
+    "price": 2050
+  },
+  "7203": {
+    "name": "トヨタ自動車 (7203)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.1,
+    "price": 2890
+  },
+  "7267": {
+    "name": "本田技研工業 [ホンダ] (7267)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.4,
+    "price": 1550
+  },
+  "7269": {
+    "name": "スズキ (7269)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.2,
+    "price": 1650
+  },
+  "7270": {
+    "name": "SUBARU (7270)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.9,
+    "price": 2550
+  },
+  "7272": {
+    "name": "ヤマハ発動機 (7272)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.8,
+    "price": 1300
+  },
+  "2768": {
+    "name": "双日 (2768)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.6,
+    "price": 3250
+  },
+  "3088": {
+    "name": "マツキヨココカラ＆カンパニー (3088)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.8,
+    "price": 2250
+  },
+  "3382": {
+    "name": "セブン＆アイHD (3382)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.6,
+    "price": 2500
+  },
+  "7532": {
+    "name": "パン・パシフィック・インターナショナルHD (7532)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 0.8,
+    "price": 4100
+  },
+  "8001": {
+    "name": "伊藤忠商事 (8001)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.7,
+    "price": 7500
+  },
+  "8002": {
+    "name": "丸紅 (8002)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.9,
+    "price": 2350
+  },
+  "8015": {
+    "name": "豊田通商 (8015)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.4,
+    "price": 2800
+  },
+  "8031": {
+    "name": "三井物産 (8031)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.1,
+    "price": 3250
+  },
+  "8053": {
+    "name": "住友商事 (8053)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.9,
+    "price": 3350
+  },
+  "8058": {
+    "name": "三菱商事 (8058)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.3,
+    "price": 2950
+  },
+  "8267": {
+    "name": "イオン (8267)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.1,
+    "price": 3600
+  },
+  "9843": {
+    "name": "ニトリHD (9843)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 0.8,
+    "price": 19500
+  },
+  "9983": {
+    "name": "ファーストリテイリング (9983)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 0.9,
+    "price": 48000
+  },
+  "7182": {
+    "name": "ゆうちょ銀行 (7182)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.8,
+    "price": 1450
+  },
+  "8306": {
+    "name": "三菱UFJフィナンシャル・グループ (8306)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.4,
+    "price": 1750
+  },
+  "8308": {
+    "name": "りそなHD (8308)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.1,
+    "price": 1100
+  },
+  "8309": {
+    "name": "三井住友トラストG (8309)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.0,
+    "price": 3650
+  },
+  "8316": {
+    "name": "三井住友フィナンシャルグループ (8316)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.2,
+    "price": 3600
+  },
+  "8411": {
+    "name": "みずほフィナンシャルグループ (8411)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.4,
+    "price": 3800
+  },
+  "8473": {
+    "name": "SBI HD (8473)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.3,
+    "price": 3800
+  },
+  "8591": {
+    "name": "オリックス (8591)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.1,
+    "price": 3300
+  },
+  "8593": {
+    "name": "三菱HCキャピタル (8593)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.0,
+    "price": 1000
+  },
+  "8601": {
+    "name": "大和証券G本社 (8601)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.3,
+    "price": 1050
+  },
+  "8604": {
+    "name": "野村HD (8604)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.7,
+    "price": 900
+  },
+  "8630": {
+    "name": "SOMPO HD (8630)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.0,
+    "price": 4000
+  },
+  "8725": {
+    "name": "MS&ADインシュアランスG (8725)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.2,
+    "price": 3500
+  },
+  "8750": {
+    "name": "第一生命HD (8750)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.1,
+    "price": 4100
+  },
+  "8766": {
+    "name": "東京海上HD (8766)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.9,
+    "price": 5600
+  },
+  "8801": {
+    "name": "三井不動産 (8801)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.3,
+    "price": 1250
+  },
+  "8802": {
+    "name": "三菱地所 (8802)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.9,
+    "price": 2200
+  },
+  "8830": {
+    "name": "住友不動産 (8830)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.4,
+    "price": 4900
+  },
+  "9005": {
+    "name": "東急 (9005)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.3,
+    "price": 1750
+  },
+  "9020": {
+    "name": "東日本旅客鉄道 [JR東日本] (9020)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.8,
+    "price": 2850
+  },
+  "9021": {
+    "name": "西日本旅客鉄道 [JR西日本] (9021)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.6,
+    "price": 2750
+  },
+  "9022": {
+    "name": "東海旅客鉄道 [JR東海] (9022)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 0.9,
+    "price": 3250
+  },
+  "9101": {
+    "name": "日本郵船 (9101)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 5.2,
+    "price": 5000
+  },
+  "9104": {
+    "name": "商船三井 (9104)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 5.5,
+    "price": 5300
+  },
+  "9107": {
+    "name": "川崎汽船 (9107)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.2,
+    "price": 2150
+  },
+  "9201": {
+    "name": "日本航空 [JAL] (9201)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.2,
+    "price": 2500
+  },
+  "9202": {
+    "name": "ANA HD (9202)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.7,
+    "price": 2850
+  },
+  "9432": {
+    "name": "日本電信電話 [NTT] (9432)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.5,
+    "price": 152
+  },
+  "9433": {
+    "name": "KDDI (9433)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.0,
+    "price": 4900
+  },
+  "9434": {
+    "name": "ソフトバンク (9434)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 4.3,
+    "price": 195
+  },
+  "9501": {
+    "name": "東京電力HD (9501)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 0.0,
+    "price": 500
+  },
+  "9502": {
+    "name": "中部電力 (9502)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.6,
+    "price": 1650
+  },
+  "9503": {
+    "name": "関西電力 (9503)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.0,
+    "price": 1900
+  },
+  "9513": {
+    "name": "電源開発 [J-POWER] (9513)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 3.8,
+    "price": 2600
+  },
+  "9531": {
+    "name": "東京ガス (9531)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 1.9,
+    "price": 4100
+  },
+  "9532": {
+    "name": "大阪ガス (9532)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 2.9,
+    "price": 3300
+  },
+  "9984": {
+    "name": "ソフトバンクグループ (9984)",
+    "assetClass": "日本株",
+    "currency": "JPY",
+    "divYield": 0.5,
+    "price": 9000
+  },
+  "1306": {
+    "name": "NF TOPIX連動型上場投信 (1306)",
+    "assetClass": "ETF",
+    "currency": "JPY",
+    "divYield": 2.2,
+    "price": 2850
+  },
+  "1321": {
+    "name": "NF 日経225連動型上場投信 (1321)",
+    "assetClass": "ETF",
+    "currency": "JPY",
+    "divYield": 1.6,
+    "price": 40500
+  },
+  "1478": {
+    "name": "iシェアーズ MSCIジャパン高配当 (1478)",
+    "assetClass": "ETF",
+    "currency": "JPY",
+    "divYield": 3.1,
+    "price": 3700
+  },
+  "1489": {
+    "name": "NF 日経高配当50 ETF (1489)",
+    "assetClass": "ETF",
+    "currency": "JPY",
+    "divYield": 3.8,
+    "price": 2250
+  },
+  "1545": {
+    "name": "NF NASDAQ100 ETF (1545)",
+    "assetClass": "ETF",
+    "currency": "JPY",
+    "divYield": 0.4,
+    "price": 34000
+  },
+  "1655": {
+    "name": "iシェアーズ S&P500 米国株 ETF (1655)",
+    "assetClass": "ETF",
+    "currency": "JPY",
+    "divYield": 1.2,
+    "price": 620
+  },
+  "2558": {
+    "name": "MAXIS 米国株式(S&P500) ETF (2558)",
+    "assetClass": "ETF",
+    "currency": "JPY",
+    "divYield": 1.2,
+    "price": 26000
+  },
+  "2559": {
+    "name": "MAXIS 全世界株式(オルカン) ETF (2559)",
+    "assetClass": "ETF",
+    "currency": "JPY",
+    "divYield": 1.6,
+    "price": 21000
+  },
+  "2621": {
+    "name": "iシェアーズ 米国債20年超 ヘッジ有 (2621)",
+    "assetClass": "ETF",
+    "currency": "JPY",
+    "divYield": 3.6,
+    "price": 1150
+  },
+  "2865": {
+    "name": "GX NASDAQ100・カバード・コール (2865)",
+    "assetClass": "ETF",
+    "currency": "JPY",
+    "divYield": 10.5,
+    "price": 1120
+  },
+  "8951": {
+    "name": "日本ビルファンド投資法人 (8951)",
+    "assetClass": "ETF",
+    "currency": "JPY",
+    "divYield": 3.8,
+    "price": 122000
+  },
+  "8952": {
+    "name": "ジャパンリアルエステイト投資法人 (8952)",
+    "assetClass": "ETF",
+    "currency": "JPY",
+    "divYield": 4.2,
+    "price": 109000
+  },
+  "3462": {
+    "name": "野村不動産マスターファンド (3462)",
+    "assetClass": "ETF",
+    "currency": "JPY",
+    "divYield": 4.7,
+    "price": 141000
+  },
+  "VOO": {
+    "name": "バンガード・S&P500 ETF (VOO)",
+    "assetClass": "ETF",
+    "currency": "USD",
+    "divYield": 1.3,
+    "price": 540
+  },
+  "VTI": {
+    "name": "バンガード・トータル・ストック ETF (VTI)",
+    "assetClass": "ETF",
+    "currency": "USD",
+    "divYield": 1.3,
+    "price": 295
+  },
+  "VT": {
+    "name": "バンガード・トータル・ワールド ETF (VT)",
+    "assetClass": "ETF",
+    "currency": "USD",
+    "divYield": 1.9,
+    "price": 118
+  },
+  "VYM": {
+    "name": "バンガード・米国高配当株式 ETF (VYM)",
+    "assetClass": "ETF",
+    "currency": "USD",
+    "divYield": 2.9,
+    "price": 127
+  },
+  "VIG": {
+    "name": "バンガード・米国増配株式 ETF (VIG)",
+    "assetClass": "ETF",
+    "currency": "USD",
+    "divYield": 1.7,
+    "price": 198
+  },
+  "HDV": {
+    "name": "iシェアーズ・コア 米国高配当株 ETF (HDV)",
+    "assetClass": "ETF",
+    "currency": "USD",
+    "divYield": 3.5,
+    "price": 115
+  },
+  "SPYD": {
+    "name": "SPDR ポートフォリオS&P500高配当 ETF (SPYD)",
+    "assetClass": "ETF",
+    "currency": "USD",
+    "divYield": 4.3,
+    "price": 44
+  },
+  "SCHD": {
+    "name": "シュワブ米国配当株式 ETF (SCHD)",
+    "assetClass": "ETF",
+    "currency": "USD",
+    "divYield": 3.5,
+    "price": 29
+  },
+  "QQQ": {
+    "name": "インベスコ QQQ トラスト (QQQ)",
+    "assetClass": "ETF",
+    "currency": "USD",
+    "divYield": 0.6,
+    "price": 510
+  },
+  "QQQM": {
+    "name": "インベスコ NASDAQ100 ETF (QQQM)",
+    "assetClass": "ETF",
+    "currency": "USD",
+    "divYield": 0.6,
+    "price": 212
+  },
+  "JEPI": {
+    "name": "JPモルガン・米国株式・プレミアムインカム (JEPI)",
+    "assetClass": "ETF",
+    "currency": "USD",
+    "divYield": 7.5,
+    "price": 58
+  },
+  "JEPQ": {
+    "name": "JPモルガン・ナスダック米国株式プレミアム (JEPQ)",
+    "assetClass": "ETF",
+    "currency": "USD",
+    "divYield": 9.8,
+    "price": 56
+  },
+  "TLT": {
+    "name": "iシェアーズ 米国国債20年超 ETF (TLT)",
+    "assetClass": "ETF",
+    "currency": "USD",
+    "divYield": 4.2,
+    "price": 88
+  },
+  "GLD": {
+    "name": "SPDR ゴールド・シェア (GLD)",
+    "assetClass": "ETF",
+    "currency": "USD",
+    "divYield": 0.0,
+    "price": 245
+  },
+  "AAPL": {
+    "name": "Apple Inc. (AAPL)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 0.4,
+    "price": 240
+  },
+  "MSFT": {
+    "name": "Microsoft Corp. (MSFT)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 0.8,
+    "price": 430
+  },
+  "NVDA": {
+    "name": "NVIDIA Corp. (NVDA)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 0.03,
+    "price": 140
+  },
+  "AMZN": {
+    "name": "Amazon.com Inc. (AMZN)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 0.0,
+    "price": 220
+  },
+  "GOOGL": {
+    "name": "Alphabet Inc. (GOOGL)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 0.4,
+    "price": 190
+  },
+  "META": {
+    "name": "Meta Platforms Inc. (META)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 0.3,
+    "price": 600
+  },
+  "TSLA": {
+    "name": "Tesla Inc. (TSLA)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 0.0,
+    "price": 400
+  },
+  "BRK.B": {
+    "name": "Berkshire Hathaway Inc. (BRK.B)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 0.0,
+    "price": 455
+  },
+  "AVGO": {
+    "name": "Broadcom Inc. (AVGO)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 1.1,
+    "price": 225
+  },
+  "KO": {
+    "name": "The Coca-Cola Company (KO)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 3.1,
+    "price": 63
+  },
+  "PEP": {
+    "name": "PepsiCo Inc. (PEP)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 3.5,
+    "price": 155
+  },
+  "JNJ": {
+    "name": "Johnson & Johnson (JNJ)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 3.4,
+    "price": 148
+  },
+  "PG": {
+    "name": "Procter & Gamble (PG)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 2.4,
+    "price": 170
+  },
+  "MCD": {
+    "name": "McDonald's Corp. (MCD)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 2.4,
+    "price": 295
+  },
+  "WMT": {
+    "name": "Walmart Inc. (WMT)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 0.9,
+    "price": 92
+  },
+  "COST": {
+    "name": "Costco Wholesale (COST)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 0.5,
+    "price": 950
+  },
+  "PM": {
+    "name": "Philip Morris International (PM)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 4.3,
+    "price": 125
+  },
+  "MO": {
+    "name": "Altria Group Inc. (MO)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 7.6,
+    "price": 53
+  },
+  "VZ": {
+    "name": "Verizon Communications (VZ)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 6.6,
+    "price": 41
+  },
+  "T": {
+    "name": "AT&T Inc. (T)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 4.9,
+    "price": 23
+  },
+  "XOM": {
+    "name": "Exxon Mobil Corp. (XOM)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 3.6,
+    "price": 110
+  },
+  "CVX": {
+    "name": "Chevron Corp. (CVX)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 4.4,
+    "price": 148
+  },
+  "JPM": {
+    "name": "JPMorgan Chase & Co. (JPM)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 2.1,
+    "price": 240
+  },
+  "ABBV": {
+    "name": "AbbVie Inc. (ABBV)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 3.7,
+    "price": 175
+  },
+  "O": {
+    "name": "Realty Income Corp. (O)",
+    "assetClass": "米国株",
+    "currency": "USD",
+    "divYield": 5.8,
+    "price": 54
+  }
+}
