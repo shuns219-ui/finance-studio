@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ASSET STUDIO — 資産状況・保有銘柄ダッシュボード</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* assets.html 専用スタイル（既存 styles.css の変数をそのまま活用） */
+    .lock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+    .lock-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      margin: 0 auto 14px;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+    }
+    .lock-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .lock-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+    .lock-error {
+      color: var(--expense);
+      font-size: 0.78rem;
+      font-weight: 600;
+      min-height: 1.2em;
+      margin: 6px 0 10px;
+    }
+    .asset-form-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.8fr 0.85fr 0.95fr 0.75fr 0.85fr 0.85fr 0.7fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    @media (max-width: 960px) {
+      .asset-form-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .asset-form-grid .btn-add {
+        grid-column: 1 / -1;
+      }
+    }
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- パスコードロック画面 -->
+  <div class="lock-overlay" id="lock-screen">
+    <div class="lock-card">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title" id="lock-title">資産ページはロックされています</div>
+      <div class="lock-sub" id="lock-sub">
+        設定したパスコードを入力してロックを解除してください。<br>
+        （※静的サイト用の簡易ロックです）
+      </div>
+      <form onsubmit="handleUnlock(event)">
+        <input type="password" id="lock-input" placeholder="パスコードを入力" autocomplete="current-password" required style="text-align:center;font-size:1rem;letter-spacing:0.1em;padding:11px 14px">
+        <div class="lock-error" id="lock-error"></div>
+        <button type="submit" class="btn-add" style="width:100%;padding:11px;font-size:0.92rem" id="lock-submit-btn">ロック解除</button>
+      </form>
+      <div style="margin-top:14px">
+        <a href="index.html" class="btn-pill" style="text-decoration:none;justify-content:center;width:100%">← 家計簿へ戻る</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- メインコンテンツ（解除後に表示） -->
+  <div class="container hidden" id="asset-app">
+    <header class="app-header">
+      <div class="header-left">
+        <div class="brand">
+          <div class="brand-icon" style="background:linear-gradient(135deg,#059669,#0ea5e9)">¥</div>
+          <div>
+            <h1>ASSET STUDIO</h1>
+            <div class="brand-sub">Portfolio & Holdings</div>
+          </div>
+        </div>
+        <a href="index.html" class="btn-pill" style="text-decoration:none">← 家計簿へ</a>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-pill" onclick="lockNow()">🔒 ロック</button>
+        <button type="button" class="btn-pill" id="asset-tools-btn" onclick="toggleAssetDrawer()">⚙️ 設定・同期</button>
+        <button type="button" class="btn-pill" id="theme-btn" onclick="toggleTheme()">🌙 ダーク</button>
+      </div>
+    </header>
+
+    <!-- 設定・同期ドロワー -->
+    <div class="drawer-box" id="asset-tools-drawer">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;font-size:0.82rem">
+        <div>
+          <div style="font-weight:700;margin-bottom:6px">🔐 簡易パスコード変更</div>
+          <div style="color:var(--muted);font-size:0.75rem;margin-bottom:8px">
+            パスコードはハッシュ化して保存されます（平文はコード内に書きません）。
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input type="password" id="new-passcode" placeholder="新しいパスコード" style="max-width:180px">
+            <button type="button" class="btn-primary-sm" onclick="updatePasscode()">変更する</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-weight:700;margin-bottom:6px">💱 為替レート設定（米国株・USD換算用）</div>
+          <div style="color:var(--muted);font-size:0.75rem;margin-bottom:8px">
+            USD建て銘柄の円換算に使うレートです。
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span>1 USD =</span>
+            <input type="number" id="usd-jpy-rate" step="0.1" min="1" value="150" style="width:96px" onchange="saveFxRate()">
+            <span>円</span>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-weight:700;margin-bottom:6px">☁️ バックアップ / 出力</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <button type="button" class="btn-pill" onclick="exportAssetsCSV()">📄 CSV出力</button>
+            <button type="button" class="btn-pill" onclick="exportAssetsJSON()">💾 JSON保存</button>
+            <button type="button" class="btn-pill" onclick="document.getElementById('asset-import-file').click()">📂 JSON復元</button>
+            <input type="file" id="asset-import-file" accept=".json" style="display:none" onchange="importAssetsJSON(event)">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- サマリー KPI -->
+    <div class="kpi-grid">
+      <div class="kpi-card highlight">
+        <div class="kpi-top">
+          <span class="kpi-label">総資産評価額</span>
+          <span class="kpi-tag">円換算合計</span>
+        </div>
+        <div class="kpi-value" id="kpi-total-value">¥0</div>
+        <div class="kpi-sub" id="kpi-total-cost">取得総額: ¥0</div>
+      </div>
+
+      <div class="kpi-card kpi-expense">
+        <div class="kpi-top">
+          <span class="kpi-label">評価損益合計</span>
+          <span class="kpi-tag">含み損益</span>
+        </div>
+        <div class="kpi-value" id="kpi-total-pl">¥0</div>
+        <div class="kpi-sub" id="kpi-total-pl-pct">損益率: 0.0%</div>
+      </div>
+
+      <div class="kpi-card kpi-card-used">
+        <div class="kpi-top">
+          <span class="kpi-label">年間配当見込み</span>
+          <span class="kpi-tag">税引前概算</span>
+        </div>
+        <div class="kpi-value card-accent" id="kpi-annual-div">¥0</div>
+        <div class="kpi-sub" id="kpi-div-yield">加重平均利回り: 0.00%</div>
+      </div>
+
+      <div class="kpi-card kpi-next-due">
+        <div class="kpi-top">
+          <span class="kpi-label">保有銘柄・現金数</span>
+          <span class="kpi-tag">登録件数</span>
+        </div>
+        <div class="kpi-value warning-text" id="kpi-holdings-count">0件</div>
+        <div class="kpi-sub" id="kpi-cash-ratio">現金比率: 0.0%</div>
+      </div>
+    </div>
+
+    <!-- 保有銘柄・資産登録フォーム -->
+    <div class="entry-card">
+      <div class="entry-header">Quick Entry — 保有銘柄・現金の登録</div>
+      <form class="asset-form-grid" id="holding-form" onsubmit="addHolding(event)">
+        <input type="text" id="h-name" placeholder="銘柄名 / ティッカー (例: VYM, トヨタ)" required>
+        <select id="h-class">
+          <option value="日本株">日本株</option>
+          <option value="米国株">米国株</option>
+          <option value="投資信託">投資信託</option>
+          <option value="ETF">ETF</option>
+          <option value="現金・預金">現金・預金</option>
+          <option value="その他">その他</option>
+        </select>
+        <select id="h-account">
+          <option value="新NISA（つみたて）">新NISA（つみたて）</option>
+          <option value="新NISA（成長投資枠）">新NISA（成長投資枠）</option>
+          <option value="特定口座">特定口座</option>
+          <option value="銀行・現金">銀行・現金</option>
+        </select>
+        <select id="h-currency">
+          <option value="JPY">JPY（円）</option>
+          <option value="USD">USD（ドル）</option>
+        </select>
+        <input type="number" id="h-qty" step="any" min="0" placeholder="保有数 (例: 10)" required>
+        <input type="number" id="h-cost" step="any" min="0" placeholder="平均取得単価" required>
+        <input type="number" id="h-price" step="any" min="0" placeholder="現在単価" required>
+        <input type="number" id="h-yield" step="0.01" min="0" placeholder="配当(%)" value="0">
+        <button type="submit" class="btn-add">＋ 追加</button>
+      </form>
+      <div style="font-size:0.74rem;color:var(--muted);margin-top:8px">
+        ※現金・預金を入れる場合は「保有数: 1 / 平均取得単価: 金額 / 現在単価: 金額」で登録するとシンプルです。
+      </div>
+    </div>
+
+    <!-- グラフエリア -->
+    <div class="visual-grid">
+      <div class="panel-card">
+        <div class="section-title">
+          <span>📊 資産クラス別 ポートフォリオ</span>
+        </div>
+        <div class="chart-wrap" id="class-chart-area"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="section-title">
+          <span>🏦 口座区分別 内訳</span>
+        </div>
+        <div class="chart-wrap" id="account-chart-area"></div>
+      </div>
+    </div>
+
+    <!-- 保有銘柄一覧テーブル -->
+    <div class="list-header">
+      <div>
+        <strong>保有銘柄・資産一覧</strong>
+        <span style="color:var(--muted);font-size:0.76rem;margin-left:8px">※USD建て銘柄は設定レートで円換算表示</span>
+      </div>
+      <div>
+        <select id="filter-class" onchange="renderAssets()" style="width:auto;padding:6px 12px;font-size:0.8rem">
+          <option value="all">すべての資産クラス</option>
+          <option value="日本株">日本株</option>
+          <option value="米国株">米国株</option>
+          <option value="投資信託">投資信託</option>
+          <option value="ETF">ETF</option>
+          <option value="現金・預金">現金・預金</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="list-card">
+      <table>
+        <thead>
+          <tr>
+            <th>銘柄名</th>
+            <th>クラス / 口座</th>
+            <th class="amount-col">保有数</th>
+            <th class="amount-col">取得単価</th>
+            <th class="amount-col">現在単価</th>
+            <th class="amount-col">評価額 (円)</th>
+            <th class="amount-col">評価損益</th>
+            <th class="amount-col">配当利回り</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="holdings-list"></tbody>
+      </table>
+      <div class="empty" id="holdings-empty">保有銘柄がまだ登録されていません</div>
+    </div>
+  </div>
+
+  <script src="assets.js"></script>
+</body>
+</html>
